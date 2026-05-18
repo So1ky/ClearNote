@@ -1,0 +1,23 @@
+name: 기능 요청
+description: ClearNote 기능 단위 이슈
+title: "[FEAT] "
+labels: ["implementation"]
+body:
+  - type: textarea
+    id: requirement
+    attributes:
+      label: 요구사항 (FR-ID)
+      description: docs/requirements.md의 ID를 참조
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 수용 기준 (AC)
+      description: 완료 조건을 체크리스트로
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 설계·토의 메모

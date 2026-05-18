@@ -1,0 +1,143 @@
+"use client";
+
+import {
+  ChevronDown,
+  ChevronRight,
+  FolderPlus,
+  FilePlus,
+  Trash2,
+  Folder,
+  FileText,
+} from "lucide-react";
+import type { FolderWithNotes } from "@/frontend/types";
+import { useState } from "react";
+
+interface SidebarProps {
+  folders: FolderWithNotes[];
+  selectedFolderId: string | null;
+  selectedNoteId: string | null;
+  onSelectFolder: (id: string) => void;
+  onSelectNote: (id: string) => void;
+  onCreateFolder: () => void;
+  onCreateNote: () => void;
+  onDeleteFolder: (id: string) => void;
+  onDeleteNote: (id: string) => void;
+}
+
+export function Sidebar({
+  folders,
+  selectedFolderId,
+  selectedNoteId,
+  onSelectFolder,
+  onSelectNote,
+  onCreateFolder,
+  onCreateNote,
+  onDeleteFolder,
+  onDeleteNote,
+}: SidebarProps) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  const isExpanded = (id: string) => expanded[id] !== false;
+
+  return (
+    <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
+        <span className="text-lg font-bold text-indigo-600">ClearNote</span>
+      </div>
+      <div className="flex gap-1 border-b border-slate-200 p-2">
+        <button
+          type="button"
+          onClick={onCreateFolder}
+          className="flex flex-1 items-center justify-center gap-1 rounded-md bg-white px-2 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-100"
+        >
+          <FolderPlus className="h-3.5 w-3.5" />
+          폴더
+        </button>
+        <button
+          type="button"
+          onClick={onCreateNote}
+          disabled={!selectedFolderId}
+          className="flex flex-1 items-center justify-center gap-1 rounded-md bg-indigo-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
+        >
+          <FilePlus className="h-3.5 w-3.5" />
+          노트
+        </button>
+      </div>
+      <nav className="flex-1 overflow-y-auto p-2">
+        {folders.map((folder) => (
+          <div key={folder.id} className="mb-1">
+            <div className="group flex items-center gap-1 rounded-md hover:bg-white">
+              <button
+                type="button"
+                onClick={() =>
+                  setExpanded((e) => ({ ...e, [folder.id]: !isExpanded(folder.id) }))
+                }
+                className="p-1 text-slate-400"
+              >
+                {isExpanded(folder.id) ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectFolder(folder.id)}
+                className={`flex flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${
+                  selectedFolderId === folder.id && !selectedNoteId
+                    ? "bg-indigo-50 font-medium text-indigo-700"
+                    : "text-slate-700"
+                }`}
+              >
+                <Folder className="h-4 w-4 shrink-0 text-slate-400" />
+                <span className="truncate">{folder.name}</span>
+              </button>
+              <button
+                type="button"
+                title="폴더 삭제"
+                onClick={() => onDeleteFolder(folder.id)}
+                className="mr-1 hidden rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 group-hover:block"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {isExpanded(folder.id) && (
+              <ul className="ml-6 mt-0.5 space-y-0.5 border-l border-slate-200 pl-2">
+                {folder.notes.map((note) => (
+                  <li key={note.id} className="group flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFolder(folder.id);
+                        onSelectNote(note.id);
+                      }}
+                      className={`flex flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${
+                        selectedNoteId === note.id
+                          ? "bg-indigo-100 font-medium text-indigo-800"
+                          : "text-slate-600 hover:bg-white"
+                      }`}
+                    >
+                      <FileText className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{note.title}</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="노트 삭제"
+                      onClick={() => onDeleteNote(note.id)}
+                      className="hidden rounded p-1 text-slate-400 hover:text-red-600 group-hover:block"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </li>
+                ))}
+                {folder.notes.length === 0 && (
+                  <li className="px-2 py-1 text-xs text-slate-400">노트 없음</li>
+                )}
+              </ul>
+            )}
+          </div>
+        ))}
+      </nav>
+    </aside>
+  );
+}
