@@ -21,7 +21,8 @@ src/app/    Next.js 라우트 (진입점)
 
 ## 요구사항 문서
 
-- [docs/requirements.md](./docs/requirements.md)
+- [docs/requirements.md](./docs/requirements.md) — 요구사항 분석·기능/비기능 명세
+- [docs/architecture.md](./docs/architecture.md) — 아키텍처·디자인 패턴
 - [docs/process.md](./docs/process.md)
 
 ## 실행 방법
