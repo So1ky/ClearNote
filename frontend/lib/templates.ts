@@ -31,3 +31,7 @@ export const NOTE_TEMPLATES: NoteTemplate[] = [
     content: `<h2>주제</h2><p></p><h2>핵심 개념</h2><p></p><h2>예시 / 정리</h2><p></p><h2>질문</h2><p></p>`,
   },
 ];
+
+export function getTemplate(id: TemplateId): NoteTemplate | undefined {
+  return NOTE_TEMPLATES.find((t) => t.id === id);
+}

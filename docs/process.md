@@ -4,11 +4,16 @@
 
 | 변경 종류 | 폴더 |
 |-----------|------|
-| UI·컴포넌트 | `frontend/` |
-| API 로직 | `backend/services/` |
+| UI·컴포넌트 | `frontend/components/` |
+| 클라이언트 API | `frontend/api/` |
+| 화면 상태·훅 | `frontend/hooks/` |
+| 유스케이스·도메인 | `backend/services/`, `backend/domain/` |
+| DB 접근 구현 | `backend/repositories/` |
 | LLM·프롬프트 | `ai/` |
 | 스키마·DB | `db/` |
 | HTTP 라우트만 | `src/app/api/` |
+
+새 기능 추가 시 **인터페이스(backend/domain) → 구현 → 서비스 → API → frontend/api → hook → component** 순으로 확장합니다.
 
 ## 브랜치 전략
 

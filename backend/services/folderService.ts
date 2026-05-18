@@ -1,33 +1,32 @@
-import { prisma } from "@/db/client";
+import type { IFolderRepository } from "@/backend/domain/repositories";
 
-export async function ensureDefaultFolder() {
-  const count = await prisma.folder.count();
-  if (count === 0) {
-    await prisma.folder.create({ data: { name: "기본" } });
+const DEFAULT_FOLDER_NAME = "기본";
+
+/** SRP: 폴더 도메인 로직만 담당 */
+export class FolderService {
+  constructor(private readonly folders: IFolderRepository) {}
+
+  async list() {
+    await this.ensureDefaultFolder();
+    return this.folders.findAllWithNotes();
   }
-}
 
-export async function listFolders() {
-  await ensureDefaultFolder();
-  return prisma.folder.findMany({
-    orderBy: { createdAt: "asc" },
-    include: {
-      notes: { orderBy: { updatedAt: "desc" } },
-    },
-  });
-}
+  create(name: string) {
+    return this.folders.create(name.trim() || "새 폴더");
+  }
 
-export async function createFolder(name: string) {
-  return prisma.folder.create({ data: { name } });
-}
+  update(id: string, name: string) {
+    return this.folders.update(id, name.trim());
+  }
 
-export async function updateFolder(id: string, name: string) {
-  return prisma.folder.update({
-    where: { id },
-    data: { name },
-  });
-}
+  async delete(id: string) {
+    await this.folders.delete(id);
+  }
 
-export async function deleteFolder(id: string) {
-  return prisma.folder.delete({ where: { id } });
+  private async ensureDefaultFolder() {
+    const count = await this.folders.count();
+    if (count === 0) {
+      await this.folders.create(DEFAULT_FOLDER_NAME);
+    }
+  }
 }

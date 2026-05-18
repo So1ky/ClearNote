@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
-import { createFolder, listFolders } from "@/backend/services/folderService";
+import { folderService } from "@/backend/container";
 
 export async function GET() {
-  const folders = await listFolders();
+  const folders = await folderService.list();
   return NextResponse.json(folders);
 }
 
 export async function POST(request: Request) {
   const body = (await request.json()) as { name?: string };
-  const name = body.name?.trim() || "새 폴더";
-  const folder = await createFolder(name);
+  const folder = await folderService.create(body.name ?? "");
   return NextResponse.json(folder, { status: 201 });
 }

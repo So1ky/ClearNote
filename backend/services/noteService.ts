@@ -1,45 +1,35 @@
-import { prisma } from "@/db/client";
+import type { INoteRepository } from "@/backend/domain/repositories";
+import type { CreateNoteInput, UpdateNoteInput } from "@/backend/domain/types";
 
-export async function getNote(id: string) {
-  return prisma.note.findUnique({ where: { id } });
-}
+const DEFAULT_TITLE = "제목 없음";
 
-export async function createNote(data: {
-  folderId: string;
-  title?: string;
-  content?: string;
-  tags?: string;
-}) {
-  return prisma.note.create({
-    data: {
-      folderId: data.folderId,
-      title: data.title?.trim() || "제목 없음",
-      content: data.content ?? "",
-      tags: data.tags ?? "",
-    },
-  });
-}
+/** SRP: 노트 도메인 로직만 담당 */
+export class NoteService {
+  constructor(private readonly notes: INoteRepository) {}
 
-export async function updateNote(
-  id: string,
-  data: {
-    title?: string;
-    content?: string;
-    tags?: string;
-    folderId?: string;
+  getById(id: string) {
+    return this.notes.findById(id);
   }
-) {
-  return prisma.note.update({
-    where: { id },
-    data: {
-      ...(data.title !== undefined && { title: data.title }),
-      ...(data.content !== undefined && { content: data.content }),
-      ...(data.tags !== undefined && { tags: data.tags }),
-      ...(data.folderId !== undefined && { folderId: data.folderId }),
-    },
-  });
-}
 
-export async function deleteNote(id: string) {
-  return prisma.note.delete({ where: { id } });
+  create(input: CreateNoteInput) {
+    return this.notes.create({
+      ...input,
+      title: this.normalizeTitle(input.title),
+    });
+  }
+
+  update(id: string, input: UpdateNoteInput) {
+    const title =
+      input.title !== undefined ? this.normalizeTitle(input.title) : undefined;
+    return this.notes.update(id, { ...input, title });
+  }
+
+  async delete(id: string) {
+    await this.notes.delete(id);
+  }
+
+  private normalizeTitle(title?: string) {
+    const trimmed = title?.trim();
+    return trimmed || DEFAULT_TITLE;
+  }
 }

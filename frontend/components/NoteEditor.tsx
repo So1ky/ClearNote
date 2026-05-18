@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Heading from "@tiptap/extension-heading";
@@ -16,9 +16,11 @@ interface NoteEditorProps {
   content: string;
   onTitleChange: (title: string) => void;
   onContentChange: (content: string) => void;
+  /** 저장 스케줄링은 상위 hook(useNoteEditor)에서 담당 */
   onSave: (data: { title: string; content: string }) => void;
 }
 
+/** SRP: 편집 UI만 — 저장·API는 상위로 위임 */
 export function NoteEditor({
   noteId,
   title,
@@ -27,19 +29,15 @@ export function NoteEditor({
   onContentChange,
   onSave,
 }: NoteEditorProps) {
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const titleRef = useRef(title);
   const contentRef = useRef(content);
 
   titleRef.current = title;
   contentRef.current = content;
 
-  const scheduleSave = useCallback(() => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      onSave({ title: titleRef.current, content: contentRef.current });
-    }, 800);
-  }, [onSave]);
+  const notifySave = () => {
+    onSave({ title: titleRef.current, content: contentRef.current });
+  };
 
   const editor = useEditor({
     extensions: [
@@ -56,7 +54,7 @@ export function NoteEditor({
       const html = ed.getHTML();
       contentRef.current = html;
       onContentChange(html);
-      scheduleSave();
+      notifySave();
     },
     editorProps: {
       attributes: {
@@ -73,12 +71,6 @@ export function NoteEditor({
     }
   }, [noteId, editor]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    };
-  }, []);
-
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-white">
       <EditorToolbar editor={editor} />
@@ -90,7 +82,7 @@ export function NoteEditor({
           onChange={(e) => {
             onTitleChange(e.target.value);
             titleRef.current = e.target.value;
-            scheduleSave();
+            notifySave();
           }}
           className="w-full text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:outline-none"
         />
@@ -102,4 +94,3 @@ export function NoteEditor({
     </div>
   );
 }
-

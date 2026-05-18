@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { askAssistant } from "@/backend/services/aiService";
+import { aiService } from "@/backend/container";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "message required" }, { status: 400 });
   }
 
-  const result = await askAssistant(message, body.history ?? []);
+  const result = await aiService.ask(message, body.history ?? []);
 
   if ("error" in result) {
     return NextResponse.json({ error: result.error }, { status: 503 });

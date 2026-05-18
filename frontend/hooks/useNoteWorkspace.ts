@@ -1,0 +1,147 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { noteApi } from "@/frontend/api/noteApi";
+import { getTemplate } from "@/frontend/lib/templates";
+import type { TemplateId } from "@/frontend/lib/templates";
+import { useFolders } from "./useFolders";
+import { useNoteEditor } from "./useNoteEditor";
+
+/**
+ * Facade: 폴더·노트 선택과 유스케이스를 조합 (UI는 얇게 유지)
+ */
+export function useNoteWorkspace() {
+  const {
+    folders,
+    loading: foldersLoading,
+    refresh: refreshFolders,
+    createFolder,
+    deleteFolder,
+  } = useFolders();
+
+  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const editor = useNoteEditor(selectedNoteId, () => {
+    void refreshFolders();
+  });
+
+  const resolveFolderId = useCallback(async () => {
+    if (selectedFolderId) return selectedFolderId;
+    const data = await refreshFolders();
+    const id = data[0]?.id ?? null;
+    if (id) setSelectedFolderId(id);
+    return id;
+  }, [selectedFolderId, refreshFolders]);
+
+  const selectNote = useCallback(
+    async (noteId: string, folderId: string) => {
+      const data = await refreshFolders();
+      setSelectedFolderId(folderId);
+      setSelectedNoteId(noteId);
+      const folder = data.find((f) => f.id === folderId);
+      const summary = folder?.notes.find((n) => n.id === noteId);
+      if (summary) {
+        editor.applyNote(summary);
+      } else {
+        await editor.loadNote(noteId);
+      }
+    },
+    [refreshFolders, editor]
+  );
+
+  const createFromTemplate = useCallback(
+    async (templateId: TemplateId) => {
+      const template = getTemplate(templateId);
+      if (!template) return;
+
+      const folderId = await resolveFolderId();
+      if (!folderId) return;
+
+      setBusy(true);
+      try {
+        const note = await noteApi.create({
+          folderId,
+          title: template.title,
+          content: template.content,
+        });
+        await selectNote(note.id, folderId);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [resolveFolderId, selectNote]
+  );
+
+  const createEmptyNote = useCallback(async () => {
+    if (!selectedFolderId) return;
+    setBusy(true);
+    try {
+      const note = await noteApi.create({
+        folderId: selectedFolderId,
+        title: "제목 없음",
+        content: "<p></p>",
+      });
+      await selectNote(note.id, selectedFolderId);
+    } finally {
+      setBusy(false);
+    }
+  }, [selectedFolderId, selectNote]);
+
+  const handleCreateFolder = useCallback(async () => {
+    const name = window.prompt("새 폴더 이름", "새 폴더");
+    if (!name?.trim()) return;
+    const folder = await createFolder(name);
+    setSelectedFolderId(folder.id);
+    setSelectedNoteId(null);
+  }, [createFolder]);
+
+  const handleDeleteFolder = useCallback(
+    async (id: string) => {
+      if (!window.confirm("폴더와 안의 노트가 모두 삭제됩니다. 계속할까요?")) return;
+      const data = await deleteFolder(id);
+      if (selectedFolderId === id) {
+        setSelectedFolderId(data[0]?.id ?? null);
+        setSelectedNoteId(null);
+      }
+    },
+    [deleteFolder, selectedFolderId]
+  );
+
+  const handleDeleteNote = useCallback(
+    async (id: string) => {
+      if (!window.confirm("이 노트를 삭제할까요?")) return;
+      await noteApi.delete(id);
+      if (selectedNoteId === id) setSelectedNoteId(null);
+      await refreshFolders();
+    },
+    [selectedNoteId, refreshFolders]
+  );
+
+  const selectFolder = useCallback((id: string) => {
+    setSelectedFolderId(id);
+    setSelectedNoteId(null);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedFolderId && folders[0]) {
+      setSelectedFolderId(folders[0].id);
+    }
+  }, [folders, selectedFolderId]);
+
+  return {
+    folders,
+    loading: foldersLoading || busy,
+    selectedFolderId,
+    selectedNoteId,
+    editor,
+    setSelectedNoteId,
+    selectFolder,
+    createFromTemplate,
+    createEmptyNote,
+    handleCreateFolder,
+    handleDeleteFolder,
+    handleDeleteNote,
+  };
+}

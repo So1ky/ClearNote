@@ -1,8 +1,11 @@
-import { chatWithOllama } from "@/ai/ollama";
+import type { IChatProvider } from "@/backend/domain/chatProvider";
+import type { ChatMessage } from "@/backend/domain/types";
 
-export async function askAssistant(
-  message: string,
-  history: { role: "user" | "assistant"; content: string }[] = []
-) {
-  return chatWithOllama(message, history);
+/** SRP: AI 어시스턴트 유스케이스 — LLM 구현체(Ollama)와 분리 (DIP) */
+export class AiService {
+  constructor(private readonly chatProvider: IChatProvider) {}
+
+  ask(message: string, history: ChatMessage[] = []) {
+    return this.chatProvider.chat(message, history);
+  }
 }

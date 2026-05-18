@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createNote } from "@/backend/services/noteService";
+import { noteService } from "@/backend/container";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "folderId required" }, { status: 400 });
   }
 
-  const note = await createNote({
+  const note = await noteService.create({
     folderId: body.folderId,
     title: body.title,
     content: body.content,

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { deleteNote, getNote, updateNote } from "@/backend/services/noteService";
+import { noteService } from "@/backend/container";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Params) {
   const { id } = await params;
-  const note = await getNote(id);
+  const note = await noteService.getById(id);
   if (!note) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
@@ -21,12 +21,12 @@ export async function PATCH(request: Request, { params }: Params) {
     folderId?: string;
   };
 
-  const note = await updateNote(id, body);
+  const note = await noteService.update(id, body);
   return NextResponse.json(note);
 }
 
 export async function DELETE(_request: Request, { params }: Params) {
   const { id } = await params;
-  await deleteNote(id);
+  await noteService.delete(id);
   return NextResponse.json({ ok: true });
 }

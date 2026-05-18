@@ -2,8 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Bot, X, Send, Loader2 } from "lucide-react";
-
-type ChatMessage = { role: "user" | "assistant"; content: string };
+import { useAiChat } from "@/frontend/hooks/useAiChat";
 
 interface AiAssistantProps {
   open: boolean;
@@ -11,61 +10,22 @@ interface AiAssistantProps {
 }
 
 export function AiAssistant({ open, onClose }: AiAssistantProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      content:
-        "안녕하세요! ClearNote 도우미입니다. 표 넣는 방법, 템플릿 사용법 등 무엇이든 물어보세요. (오픈소스 Ollama 연동)",
-    },
-  ]);
+  const { messages, loading, send } = useAiChat();
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
 
-  const send = async () => {
-    const text = input.trim();
-    if (!text || loading) return;
-
-    const userMsg: ChatMessage = { role: "user", content: text };
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-    setInput("");
-    setLoading(true);
-
-    try {
-      const history = messages.filter((m) => m.role === "user" || m.role === "assistant");
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          history: history.slice(-8),
-        }),
-      });
-      const data = (await res.json()) as { reply?: string; error?: string };
-      const reply =
-        data.reply ??
-        data.error ??
-        "응답을 받지 못했습니다.";
-      setMessages([...nextMessages, { role: "assistant", content: reply }]);
-    } catch {
-      setMessages([
-        ...nextMessages,
-        {
-          role: "assistant",
-          content: "네트워크 오류가 발생했습니다. Ollama가 실행 중인지 확인해 주세요.",
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   if (!open) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = input;
+    setInput("");
+    void send(text);
+  };
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex h-[min(520px,80vh)] w-[min(380px,92vw)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
@@ -105,13 +65,7 @@ export function AiAssistant({ open, onClose }: AiAssistantProps) {
         <div ref={bottomRef} />
       </div>
       <footer className="border-t border-slate-100 p-3">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send();
-          }}
-          className="flex gap-2"
-        >
+        <form onSubmit={handleSubmit} className="flex gap-2">
           <input
             type="text"
             value={input}
