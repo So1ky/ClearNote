@@ -7,25 +7,28 @@ const DEFAULT_TITLE = "제목 없음";
 export class NoteService {
   constructor(private readonly notes: INoteRepository) {}
 
-  getById(id: string) {
-    return this.notes.findById(id);
+  getById(id: string, userId: string) {
+    return this.notes.findById(id, userId);
   }
 
-  create(input: CreateNoteInput) {
-    return this.notes.create({
-      ...input,
-      title: this.normalizeTitle(input.title),
-    });
+  create(input: CreateNoteInput, userId: string) {
+    return this.notes.create(
+      {
+        ...input,
+        title: this.normalizeTitle(input.title),
+      },
+      userId
+    );
   }
 
-  update(id: string, input: UpdateNoteInput) {
+  update(id: string, input: UpdateNoteInput, userId: string) {
     const title =
       input.title !== undefined ? this.normalizeTitle(input.title) : undefined;
-    return this.notes.update(id, { ...input, title });
+    return this.notes.update(id, { ...input, title }, userId);
   }
 
-  async delete(id: string) {
-    await this.notes.delete(id);
+  async delete(id: string, userId: string) {
+    await this.notes.delete(id, userId);
   }
 
   private normalizeTitle(title?: string) {

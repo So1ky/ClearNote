@@ -10,6 +10,7 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    credentials: "include",
     headers: { "Content-Type": "application/json", ...init?.headers },
     ...init,
   });

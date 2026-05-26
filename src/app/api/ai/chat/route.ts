@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { aiService } from "@/backend/container";
+import { requireAuth } from "@/backend/lib/requireAuth";
 
 export async function POST(request: Request) {
+  const auth = await requireAuth(request);
+  if (auth.error) return auth.error;
+
   const body = (await request.json()) as {
     message?: string;
     history?: { role: "user" | "assistant"; content: string }[];

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bot } from "lucide-react";
+import { useAuth } from "@/frontend/hooks/useAuth";
 import { useNoteWorkspace } from "@/frontend/hooks/useNoteWorkspace";
 import { Sidebar } from "./Sidebar";
 import { TemplatePicker } from "./TemplatePicker";
@@ -11,9 +12,10 @@ import { AiAssistant } from "./AiAssistant";
 /** SRP: 레이아웃 조합만 담당 — 비즈니스 로직은 hooks로 위임 */
 export function ClearNoteApp() {
   const [aiOpen, setAiOpen] = useState(false);
+  const { user, loading: authLoading, logout } = useAuth();
   const ws = useNoteWorkspace();
 
-  if (ws.loading && ws.folders.length === 0) {
+  if (authLoading || !user || (ws.loading && ws.folders.length === 0)) {
     return (
       <div className="flex h-screen items-center justify-center text-slate-500">
         불러오는 중…
@@ -27,6 +29,7 @@ export function ClearNoteApp() {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar
+        user={user}
         folders={ws.folders}
         selectedFolderId={ws.selectedFolderId}
         selectedNoteId={ws.selectedNoteId}
@@ -36,6 +39,7 @@ export function ClearNoteApp() {
         onCreateNote={() => void ws.createEmptyNote()}
         onDeleteFolder={(id) => void ws.handleDeleteFolder(id)}
         onDeleteNote={(id) => void ws.handleDeleteNote(id)}
+        onLogout={() => void logout()}
       />
       <main className="relative flex flex-1 flex-col overflow-hidden">
         {editor.saveStatus !== "idle" && (

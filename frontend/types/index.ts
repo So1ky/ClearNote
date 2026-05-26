@@ -1,3 +1,9 @@
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
 export interface NoteSummary {
   id: string;
   title: string;

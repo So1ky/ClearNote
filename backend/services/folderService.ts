@@ -6,27 +6,27 @@ const DEFAULT_FOLDER_NAME = "기본";
 export class FolderService {
   constructor(private readonly folders: IFolderRepository) {}
 
-  async list() {
-    await this.ensureDefaultFolder();
-    return this.folders.findAllWithNotes();
+  async list(userId: string) {
+    await this.ensureDefaultFolder(userId);
+    return this.folders.findAllWithNotes(userId);
   }
 
-  create(name: string) {
-    return this.folders.create(name.trim() || "새 폴더");
+  create(name: string, userId: string) {
+    return this.folders.create(name.trim() || "새 폴더", userId);
   }
 
-  update(id: string, name: string) {
-    return this.folders.update(id, name.trim());
+  update(id: string, name: string, userId: string) {
+    return this.folders.update(id, name.trim(), userId);
   }
 
-  async delete(id: string) {
-    await this.folders.delete(id);
+  async delete(id: string, userId: string) {
+    await this.folders.delete(id, userId);
   }
 
-  private async ensureDefaultFolder() {
-    const count = await this.folders.count();
+  private async ensureDefaultFolder(userId: string) {
+    const count = await this.folders.count(userId);
     if (count === 0) {
-      await this.folders.create(DEFAULT_FOLDER_NAME);
+      await this.folders.create(DEFAULT_FOLDER_NAME, userId);
     }
   }
 }

@@ -8,11 +8,13 @@ import {
   Trash2,
   Folder,
   FileText,
+  LogOut,
 } from "lucide-react";
-import type { FolderWithNotes } from "@/frontend/types";
+import type { AuthUser, FolderWithNotes } from "@/frontend/types";
 import { useState } from "react";
 
 interface SidebarProps {
+  user: AuthUser;
   folders: FolderWithNotes[];
   selectedFolderId: string | null;
   selectedNoteId: string | null;
@@ -22,9 +24,11 @@ interface SidebarProps {
   onCreateNote: () => void;
   onDeleteFolder: (id: string) => void;
   onDeleteNote: (id: string) => void;
+  onLogout: () => void;
 }
 
 export function Sidebar({
+  user,
   folders,
   selectedFolderId,
   selectedNoteId,
@@ -34,6 +38,7 @@ export function Sidebar({
   onCreateNote,
   onDeleteFolder,
   onDeleteNote,
+  onLogout,
 }: SidebarProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
@@ -41,8 +46,19 @@ export function Sidebar({
 
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
-        <span className="text-lg font-bold text-indigo-600">ClearNote</span>
+      <div className="border-b border-slate-200 px-4 py-4">
+        <div className="flex items-center justify-between">
+          <span className="text-lg font-bold text-indigo-600">ClearNote</span>
+          <button
+            type="button"
+            onClick={onLogout}
+            title="로그아웃"
+            className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-slate-600"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+        <p className="mt-1 truncate text-xs text-slate-500">{user.name}</p>
       </div>
       <div className="flex gap-1 border-b border-slate-200 p-2">
         <button

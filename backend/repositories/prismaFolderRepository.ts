@@ -2,12 +2,13 @@ import { prisma } from "@/db/client";
 import type { IFolderRepository } from "@/backend/domain/repositories";
 
 export class PrismaFolderRepository implements IFolderRepository {
-  count() {
-    return prisma.folder.count();
+  count(userId: string) {
+    return prisma.folder.count({ where: { userId } });
   }
 
-  findAllWithNotes() {
+  findAllWithNotes(userId: string) {
     return prisma.folder.findMany({
+      where: { userId },
       orderBy: { createdAt: "asc" },
       include: {
         notes: { orderBy: { updatedAt: "desc" } },
@@ -15,18 +16,18 @@ export class PrismaFolderRepository implements IFolderRepository {
     });
   }
 
-  create(name: string) {
-    return prisma.folder.create({ data: { name } });
+  create(name: string, userId: string) {
+    return prisma.folder.create({ data: { name, userId } });
   }
 
-  update(id: string, name: string) {
+  update(id: string, name: string, userId: string) {
     return prisma.folder.update({
-      where: { id },
+      where: { id, userId },
       data: { name },
     });
   }
 
-  async delete(id: string) {
-    await prisma.folder.delete({ where: { id } });
+  async delete(id: string, userId: string) {
+    await prisma.folder.delete({ where: { id, userId } });
   }
 }

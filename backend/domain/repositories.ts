@@ -1,17 +1,23 @@
-import type { Folder, FolderWithNotes, CreateNoteInput, Note, UpdateNoteInput } from "./types";
+import type { Folder, FolderWithNotes, CreateNoteInput, Note, UpdateNoteInput, User } from "./types";
 
 /** DIP: 서비스는 구현(Prisma)이 아닌 추상화에 의존 */
+export interface IUserRepository {
+  findByEmail(email: string): Promise<User | null>;
+  findById(id: string): Promise<User | null>;
+  create(input: { email: string; name: string; password: string }): Promise<User>;
+}
+
 export interface IFolderRepository {
-  count(): Promise<number>;
-  findAllWithNotes(): Promise<FolderWithNotes[]>;
-  create(name: string): Promise<Folder>;
-  update(id: string, name: string): Promise<Folder>;
-  delete(id: string): Promise<void>;
+  count(userId: string): Promise<number>;
+  findAllWithNotes(userId: string): Promise<FolderWithNotes[]>;
+  create(name: string, userId: string): Promise<Folder>;
+  update(id: string, name: string, userId: string): Promise<Folder>;
+  delete(id: string, userId: string): Promise<void>;
 }
 
 export interface INoteRepository {
-  findById(id: string): Promise<Note | null>;
-  create(input: CreateNoteInput): Promise<Note>;
-  update(id: string, input: UpdateNoteInput): Promise<Note>;
-  delete(id: string): Promise<void>;
+  findById(id: string, userId: string): Promise<Note | null>;
+  create(input: CreateNoteInput, userId: string): Promise<Note>;
+  update(id: string, input: UpdateNoteInput, userId: string): Promise<Note>;
+  delete(id: string, userId: string): Promise<void>;
 }

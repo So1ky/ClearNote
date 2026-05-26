@@ -1,6 +1,6 @@
-import type { Folder, Note } from "@prisma/client";
+import type { Folder, Note, User } from "@prisma/client";
 
-export type { Folder, Note };
+export type { Folder, Note, User };
 
 export type FolderWithNotes = Folder & { notes: Note[] };
 
@@ -26,3 +26,20 @@ export interface ChatMessage {
 }
 
 export type ChatResult = { reply: string } | { error: string };
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
+export interface RegisterInput {
+  email: string;
+  password: string;
+  name: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}

@@ -3,11 +3,20 @@ import type { INoteRepository } from "@/backend/domain/repositories";
 import type { CreateNoteInput, UpdateNoteInput } from "@/backend/domain/types";
 
 export class PrismaNoteRepository implements INoteRepository {
-  findById(id: string) {
-    return prisma.note.findUnique({ where: { id } });
+  findById(id: string, userId: string) {
+    return prisma.note.findFirst({
+      where: { id, folder: { userId } },
+    });
   }
 
-  create(input: CreateNoteInput) {
+  async create(input: CreateNoteInput, userId: string) {
+    const folder = await prisma.folder.findFirst({
+      where: { id: input.folderId, userId },
+    });
+    if (!folder) {
+      throw new Error("Folder not found");
+    }
+
     return prisma.note.create({
       data: {
         folderId: input.folderId,
@@ -18,9 +27,9 @@ export class PrismaNoteRepository implements INoteRepository {
     });
   }
 
-  update(id: string, input: UpdateNoteInput) {
+  update(id: string, input: UpdateNoteInput, userId: string) {
     return prisma.note.update({
-      where: { id },
+      where: { id, folder: { userId } },
       data: {
         ...(input.title !== undefined && { title: input.title }),
         ...(input.content !== undefined && { content: input.content }),
@@ -30,7 +39,9 @@ export class PrismaNoteRepository implements INoteRepository {
     });
   }
 
-  async delete(id: string) {
-    await prisma.note.delete({ where: { id } });
+  async delete(id: string, userId: string) {
+    await prisma.note.delete({
+      where: { id, folder: { userId } },
+    });
   }
 }
