@@ -1,16 +1,19 @@
 "use client";
 
+import { useRef } from "react";
 import type { Editor } from "@tiptap/react";
 import {
   Bold,
   Heading1,
   Heading2,
+  ImagePlus,
   Table,
   Pilcrow,
 } from "lucide-react";
 
 interface EditorToolbarProps {
   editor: Editor | null;
+  onInsertImage: (file: File) => void;
 }
 
 function ToolButton({
@@ -38,7 +41,9 @@ function ToolButton({
   );
 }
 
-export function EditorToolbar({ editor }: EditorToolbarProps) {
+export function EditorToolbar({ editor, onInsertImage }: EditorToolbarProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   if (!editor) return null;
 
   const insertTable = () => {
@@ -47,6 +52,12 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
       .focus()
       .insertTable({ rows: 2, cols: 2, withHeaderRow: true })
       .run();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) onInsertImage(file);
+    event.target.value = "";
   };
 
   return (
@@ -84,6 +95,16 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
       <ToolButton title="표 삽입 (2×2)" onClick={insertTable}>
         <Table className="h-4 w-4" />
       </ToolButton>
+      <ToolButton title="이미지 삽입" onClick={() => fileInputRef.current?.click()}>
+        <ImagePlus className="h-4 w-4" />
+      </ToolButton>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        className="hidden"
+        onChange={handleFileChange}
+      />
     </div>
   );
 }

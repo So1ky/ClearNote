@@ -1,6 +1,6 @@
-import type { Folder, Note, User } from "@prisma/client";
+import type { Folder, Note, User, Image } from "@prisma/client";
 
-export type { Folder, Note, User };
+export type { Folder, Note, User, Image };
 
 export type FolderWithNotes = Folder & { notes: Note[] };
 

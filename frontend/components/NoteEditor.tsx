@@ -4,11 +4,13 @@ import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Heading from "@tiptap/extension-heading";
+import Image from "@tiptap/extension-image";
 import Table from "@tiptap/extension-table";
 import TableRow from "@tiptap/extension-table-row";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
 import { EditorToolbar } from "./EditorToolbar";
+import { handleImagePaste, insertImageFromFile } from "@/frontend/lib/imageInsert";
 
 interface NoteEditorProps {
   noteId: string;
@@ -31,6 +33,7 @@ export function NoteEditor({
 }: NoteEditorProps) {
   const titleRef = useRef(title);
   const contentRef = useRef(content);
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
 
   titleRef.current = title;
   contentRef.current = content;
@@ -43,6 +46,11 @@ export function NoteEditor({
     extensions: [
       StarterKit.configure({ heading: false }),
       Heading.configure({ levels: [1, 2] }),
+      Image.configure({
+        inline: false,
+        allowBase64: false,
+        HTMLAttributes: { class: "note-image" },
+      }),
       Table.configure({ resizable: false }),
       TableRow,
       TableHeader,
@@ -60,8 +68,28 @@ export function NoteEditor({
       attributes: {
         class: "prose-editor",
       },
+      handlePaste: (_view, event) => {
+        const ed = editorRef.current;
+        if (!ed) return false;
+        return handleImagePaste(ed, event);
+      },
+      handleDrop: (_view, event) => {
+        const ed = editorRef.current;
+        if (!ed) return false;
+
+        const file = event.dataTransfer?.files?.[0];
+        if (!file?.type.startsWith("image/")) return false;
+
+        event.preventDefault();
+        void insertImageFromFile(ed, file);
+        return true;
+      },
     },
   });
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   useEffect(() => {
     if (!editor) return;
@@ -71,9 +99,14 @@ export function NoteEditor({
     }
   }, [noteId, editor]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleInsertImage = (file: File) => {
+    if (!editor) return;
+    void insertImageFromFile(editor, file);
+  };
+
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-white">
-      <EditorToolbar editor={editor} />
+      <EditorToolbar editor={editor} onInsertImage={handleInsertImage} />
       <div className="border-b border-slate-100 px-5 py-4">
         <input
           type="text"
@@ -86,7 +119,9 @@ export function NoteEditor({
           }}
           className="w-full text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:outline-none"
         />
-        <p className="mt-1 text-xs text-slate-400">자동 저장 · 슬래시(/) 명령 없이 툴바만 사용</p>
+        <p className="mt-1 text-xs text-slate-400">
+          자동 저장 · 툴바 또는 붙여넣기(Ctrl+V)로 이미지 삽입
+        </p>
       </div>
       <div className="flex-1 overflow-y-auto">
         <EditorContent editor={editor} />

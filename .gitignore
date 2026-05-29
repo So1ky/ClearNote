@@ -9,6 +9,7 @@ db/prisma/*.db
 db/prisma/*.db-journal
 prisma/*.db
 prisma/*.db-journal
+uploads/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
