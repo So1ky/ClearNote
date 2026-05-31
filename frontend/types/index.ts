@@ -14,6 +14,16 @@ export interface NoteSummary {
   updatedAt: string;
 }
 
+export interface TrashedNoteSummary {
+  id: string;
+  title: string;
+  content: string;
+  folderId: string;
+  deletedAt: string;
+  updatedAt: string;
+  folder: { name: string };
+}
+
 export interface FolderWithNotes {
   id: string;
   name: string;

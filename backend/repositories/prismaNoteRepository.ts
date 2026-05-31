@@ -2,10 +2,20 @@ import { prisma } from "@/db/client";
 import type { INoteRepository } from "@/backend/domain/repositories";
 import type { CreateNoteInput, UpdateNoteInput } from "@/backend/domain/types";
 
+const activeNoteFilter = { deletedAt: null };
+
 export class PrismaNoteRepository implements INoteRepository {
   findById(id: string, userId: string) {
     return prisma.note.findFirst({
-      where: { id, folder: { userId } },
+      where: { id, deletedAt: null, folder: { userId } },
+    });
+  }
+
+  findTrashed(userId: string) {
+    return prisma.note.findMany({
+      where: { deletedAt: { not: null }, folder: { userId } },
+      orderBy: { deletedAt: "desc" },
+      include: { folder: { select: { name: true } } },
     });
   }
 
@@ -29,7 +39,7 @@ export class PrismaNoteRepository implements INoteRepository {
 
   update(id: string, input: UpdateNoteInput, userId: string) {
     return prisma.note.update({
-      where: { id, folder: { userId } },
+      where: { id, deletedAt: null, folder: { userId } },
       data: {
         ...(input.title !== undefined && { title: input.title }),
         ...(input.content !== undefined && { content: input.content }),
@@ -39,9 +49,28 @@ export class PrismaNoteRepository implements INoteRepository {
     });
   }
 
-  async delete(id: string, userId: string) {
+  async softDelete(id: string, userId: string) {
+    const note = await prisma.note.findFirst({
+      where: { id, deletedAt: null, folder: { userId } },
+    });
+    if (!note) throw new Error("Note not found");
+
+    await prisma.note.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+  }
+
+  restore(id: string, userId: string) {
+    return prisma.note.update({
+      where: { id, deletedAt: { not: null }, folder: { userId } },
+      data: { deletedAt: null },
+    });
+  }
+
+  async permanentDelete(id: string, userId: string) {
     await prisma.note.delete({
-      where: { id, folder: { userId } },
+      where: { id, deletedAt: { not: null }, folder: { userId } },
     });
   }
 }

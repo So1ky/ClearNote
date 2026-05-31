@@ -11,6 +11,10 @@ export class NoteService {
     return this.notes.findById(id, userId);
   }
 
+  listTrash(userId: string) {
+    return this.notes.findTrashed(userId);
+  }
+
   create(input: CreateNoteInput, userId: string) {
     return this.notes.create(
       {
@@ -27,8 +31,16 @@ export class NoteService {
     return this.notes.update(id, { ...input, title }, userId);
   }
 
-  async delete(id: string, userId: string) {
-    await this.notes.delete(id, userId);
+  async moveToTrash(id: string, userId: string) {
+    await this.notes.softDelete(id, userId);
+  }
+
+  restore(id: string, userId: string) {
+    return this.notes.restore(id, userId);
+  }
+
+  async permanentDelete(id: string, userId: string) {
+    await this.notes.permanentDelete(id, userId);
   }
 
   private normalizeTitle(title?: string) {

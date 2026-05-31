@@ -7,6 +7,7 @@ import { useNoteWorkspace } from "@/frontend/hooks/useNoteWorkspace";
 import { Sidebar } from "./Sidebar";
 import { TemplatePicker } from "./TemplatePicker";
 import { NoteEditor } from "./NoteEditor";
+import { TrashNotePreview } from "./TrashNotePreview";
 import { AiAssistant } from "./AiAssistant";
 
 /** SRP: 레이아웃 조합만 담당 — 비즈니스 로직은 hooks로 위임 */
@@ -25,29 +26,42 @@ export function ClearNoteApp() {
 
   const { editor } = ws;
   const showEditor = ws.selectedNoteId && editor.activeNote;
+  const showTrashPreview = ws.selectedTrashedNote;
 
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar
         user={user}
         folders={ws.folders}
+        trashedNotes={ws.trashedNotes}
         selectedFolderId={ws.selectedFolderId}
         selectedNoteId={ws.selectedNoteId}
+        selectedTrashedNoteId={ws.selectedTrashedNoteId}
         onSelectFolder={ws.selectFolder}
         onSelectNote={ws.setSelectedNoteId}
+        onSelectTrashedNote={ws.selectTrashedNote}
         onCreateFolder={() => void ws.handleCreateFolder()}
         onCreateNote={() => void ws.createEmptyNote()}
         onDeleteFolder={(id) => void ws.handleDeleteFolder(id)}
         onDeleteNote={(id) => void ws.handleDeleteNote(id)}
+        onRestoreNote={(id) => void ws.handleRestoreNote(id)}
+        onPermanentDeleteNote={(id) => void ws.handlePermanentDeleteNote(id)}
         onLogout={() => void logout()}
       />
       <main className="relative flex flex-1 flex-col overflow-hidden">
-        {editor.saveStatus !== "idle" && (
+        {editor.saveStatus !== "idle" && showEditor && (
           <span className="absolute right-4 top-3 z-10 rounded-full bg-slate-800/80 px-3 py-1 text-xs text-white">
             {editor.saveStatus === "saving" ? "저장 중…" : "저장됨"}
           </span>
         )}
-        {showEditor ? (
+        {showTrashPreview ? (
+          <TrashNotePreview
+            key={showTrashPreview.id}
+            note={showTrashPreview}
+            onRestore={() => void ws.handleRestoreNote(showTrashPreview.id)}
+            onPermanentDelete={() => void ws.handlePermanentDeleteNote(showTrashPreview.id)}
+          />
+        ) : showEditor ? (
           <NoteEditor
             key={editor.activeNote!.id}
             noteId={editor.activeNote!.id}

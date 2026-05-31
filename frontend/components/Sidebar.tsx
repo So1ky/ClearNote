@@ -10,34 +10,45 @@ import {
   FileText,
   LogOut,
 } from "lucide-react";
-import type { AuthUser, FolderWithNotes } from "@/frontend/types";
+import type { AuthUser, FolderWithNotes, TrashedNoteSummary } from "@/frontend/types";
+import { TrashPanel } from "./TrashPanel";
 import { useState } from "react";
 
 interface SidebarProps {
   user: AuthUser;
   folders: FolderWithNotes[];
+  trashedNotes: TrashedNoteSummary[];
   selectedFolderId: string | null;
   selectedNoteId: string | null;
+  selectedTrashedNoteId: string | null;
   onSelectFolder: (id: string) => void;
   onSelectNote: (id: string) => void;
+  onSelectTrashedNote: (id: string) => void;
   onCreateFolder: () => void;
   onCreateNote: () => void;
   onDeleteFolder: (id: string) => void;
   onDeleteNote: (id: string) => void;
+  onRestoreNote: (id: string) => void;
+  onPermanentDeleteNote: (id: string) => void;
   onLogout: () => void;
 }
 
 export function Sidebar({
   user,
   folders,
+  trashedNotes,
   selectedFolderId,
   selectedNoteId,
+  selectedTrashedNoteId,
   onSelectFolder,
   onSelectNote,
+  onSelectTrashedNote,
   onCreateFolder,
   onCreateNote,
   onDeleteFolder,
   onDeleteNote,
+  onRestoreNote,
+  onPermanentDeleteNote,
   onLogout,
 }: SidebarProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -138,7 +149,7 @@ export function Sidebar({
                     </button>
                     <button
                       type="button"
-                      title="노트 삭제"
+                      title="휴지통으로 이동"
                       onClick={() => onDeleteNote(note.id)}
                       className="hidden rounded p-1 text-slate-400 hover:text-red-600 group-hover:block"
                     >
@@ -154,6 +165,13 @@ export function Sidebar({
           </div>
         ))}
       </nav>
+      <TrashPanel
+        items={trashedNotes}
+        selectedNoteId={selectedTrashedNoteId}
+        onSelectNote={onSelectTrashedNote}
+        onRestore={(id) => onRestoreNote(id)}
+        onPermanentDelete={(id) => onPermanentDeleteNote(id)}
+      />
     </aside>
   );
 }

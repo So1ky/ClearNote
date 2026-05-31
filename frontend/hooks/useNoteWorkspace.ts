@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { noteApi } from "@/frontend/api/noteApi";
+import { trashApi } from "@/frontend/api/trashApi";
 import { getTemplate } from "@/frontend/lib/templates";
 import type { TemplateId } from "@/frontend/lib/templates";
 import { useFolders } from "./useFolders";
 import { useNoteEditor } from "./useNoteEditor";
+import { useTrash } from "./useTrash";
 
 /**
  * Facade: 폴더·노트 선택과 유스케이스를 조합 (UI는 얇게 유지)
@@ -19,8 +21,11 @@ export function useNoteWorkspace() {
     deleteFolder,
   } = useFolders();
 
+  const trash = useTrash();
+
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [selectedTrashedNoteId, setSelectedTrashedNoteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const editor = useNoteEditor(selectedNoteId, () => {
@@ -40,6 +45,7 @@ export function useNoteWorkspace() {
       const data = await refreshFolders();
       setSelectedFolderId(folderId);
       setSelectedNoteId(noteId);
+      setSelectedTrashedNoteId(null);
       const folder = data.find((f) => f.id === folderId);
       const summary = folder?.notes.find((n) => n.id === noteId);
       if (summary) {
@@ -111,16 +117,41 @@ export function useNoteWorkspace() {
 
   const handleDeleteNote = useCallback(
     async (id: string) => {
-      if (!window.confirm("이 노트를 삭제할까요?")) return;
+      if (!window.confirm("이 노트를 휴지통으로 이동할까요?")) return;
       await noteApi.delete(id);
       if (selectedNoteId === id) setSelectedNoteId(null);
-      await refreshFolders();
+      if (selectedTrashedNoteId === id) setSelectedTrashedNoteId(null);
+      await Promise.all([refreshFolders(), trash.refresh()]);
     },
-    [selectedNoteId, refreshFolders]
+    [selectedNoteId, selectedTrashedNoteId, refreshFolders, trash]
+  );
+
+  const handleRestoreNote = useCallback(
+    async (id: string) => {
+      const note = await trashApi.restore(id);
+      setSelectedTrashedNoteId(null);
+      await Promise.all([refreshFolders(), trash.refresh()]);
+      await selectNote(note.id, note.folderId);
+    },
+    [trash, refreshFolders, selectNote]
+  );
+
+  const handlePermanentDeleteNote = useCallback(
+    async (id: string) => {
+      await trash.permanentDelete(id);
+      if (selectedTrashedNoteId === id) setSelectedTrashedNoteId(null);
+    },
+    [trash, selectedTrashedNoteId]
   );
 
   const selectFolder = useCallback((id: string) => {
     setSelectedFolderId(id);
+    setSelectedNoteId(null);
+    setSelectedTrashedNoteId(null);
+  }, []);
+
+  const selectTrashedNote = useCallback((id: string) => {
+    setSelectedTrashedNoteId(id);
     setSelectedNoteId(null);
   }, []);
 
@@ -130,18 +161,30 @@ export function useNoteWorkspace() {
     }
   }, [folders, selectedFolderId]);
 
+  const selectedTrashedNote =
+    trash.items.find((note) => note.id === selectedTrashedNoteId) ?? null;
+
   return {
     folders,
-    loading: foldersLoading || busy,
+    trashedNotes: trash.items,
+    selectedTrashedNote,
+    loading: foldersLoading || busy || trash.loading,
     selectedFolderId,
     selectedNoteId,
+    selectedTrashedNoteId,
     editor,
-    setSelectedNoteId,
+    setSelectedNoteId: (id: string) => {
+      setSelectedTrashedNoteId(null);
+      setSelectedNoteId(id);
+    },
     selectFolder,
+    selectTrashedNote,
     createFromTemplate,
     createEmptyNote,
     handleCreateFolder,
     handleDeleteFolder,
     handleDeleteNote,
+    handleRestoreNote,
+    handlePermanentDeleteNote,
   };
 }

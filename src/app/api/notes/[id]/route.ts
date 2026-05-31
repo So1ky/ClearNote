@@ -43,7 +43,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   const { id } = await params;
 
   try {
-    await noteService.delete(id, auth.session.userId);
+    await noteService.moveToTrash(id, auth.session.userId);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "not found" }, { status: 404 });

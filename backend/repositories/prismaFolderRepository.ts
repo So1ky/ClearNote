@@ -11,7 +11,10 @@ export class PrismaFolderRepository implements IFolderRepository {
       where: { userId },
       orderBy: { createdAt: "asc" },
       include: {
-        notes: { orderBy: { updatedAt: "desc" } },
+        notes: {
+          where: { deletedAt: null },
+          orderBy: { updatedAt: "desc" },
+        },
       },
     });
   }

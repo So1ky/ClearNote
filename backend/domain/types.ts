@@ -4,6 +4,8 @@ export type { Folder, Note, User, Image };
 
 export type FolderWithNotes = Folder & { notes: Note[] };
 
+export type TrashedNote = Note & { folder: { name: string } };
+
 export interface CreateNoteInput {
   folderId: string;
   title?: string;

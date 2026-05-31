@@ -1,4 +1,4 @@
-import type { Folder, FolderWithNotes, CreateNoteInput, Note, UpdateNoteInput, User, Image } from "./types";
+import type { Folder, FolderWithNotes, CreateNoteInput, Note, UpdateNoteInput, User, Image, TrashedNote } from "./types";
 
 /** DIP: 서비스는 구현(Prisma)이 아닌 추상화에 의존 */
 export interface IUserRepository {
@@ -17,9 +17,12 @@ export interface IFolderRepository {
 
 export interface INoteRepository {
   findById(id: string, userId: string): Promise<Note | null>;
+  findTrashed(userId: string): Promise<TrashedNote[]>;
   create(input: CreateNoteInput, userId: string): Promise<Note>;
   update(id: string, input: UpdateNoteInput, userId: string): Promise<Note>;
-  delete(id: string, userId: string): Promise<void>;
+  softDelete(id: string, userId: string): Promise<void>;
+  restore(id: string, userId: string): Promise<Note>;
+  permanentDelete(id: string, userId: string): Promise<void>;
 }
 
 export interface IImageRepository {
