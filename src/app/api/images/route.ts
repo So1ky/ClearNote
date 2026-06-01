@@ -13,9 +13,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "이미지 파일이 필요합니다." }, { status: 400 });
   }
 
+  const noteId = formData.get("noteId");
+  const noteIdStr = typeof noteId === "string" ? noteId : undefined;
+
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
-    const result = await imageService.upload(auth.session.userId, buffer, file.type);
+    const result = await imageService.upload(
+      auth.session.userId,
+      buffer,
+      file.type,
+      noteIdStr
+    );
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "이미지 업로드에 실패했습니다.";

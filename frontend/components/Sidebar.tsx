@@ -9,20 +9,23 @@ import {
   Folder,
   FileText,
   LogOut,
+  Users,
 } from "lucide-react";
-import type { AuthUser, FolderWithNotes, TrashedNoteSummary } from "@/frontend/types";
+import type { AuthUser, FolderWithNotes, NoteSummary, TrashedNoteSummary } from "@/frontend/types";
 import { TrashPanel } from "./TrashPanel";
 import { useState } from "react";
 
 interface SidebarProps {
   user: AuthUser;
   folders: FolderWithNotes[];
+  sharedNotes: NoteSummary[];
   trashedNotes: TrashedNoteSummary[];
   selectedFolderId: string | null;
   selectedNoteId: string | null;
   selectedTrashedNoteId: string | null;
   onSelectFolder: (id: string) => void;
   onSelectNote: (id: string) => void;
+  onSelectSharedNote: (id: string) => void;
   onSelectTrashedNote: (id: string) => void;
   onCreateFolder: () => void;
   onCreateNote: () => void;
@@ -36,12 +39,14 @@ interface SidebarProps {
 export function Sidebar({
   user,
   folders,
+  sharedNotes,
   trashedNotes,
   selectedFolderId,
   selectedNoteId,
   selectedTrashedNoteId,
   onSelectFolder,
   onSelectNote,
+  onSelectSharedNote,
   onSelectTrashedNote,
   onCreateFolder,
   onCreateNote,
@@ -164,6 +169,32 @@ export function Sidebar({
             )}
           </div>
         ))}
+        {sharedNotes.length > 0 && (
+          <div className="mt-4 border-t border-slate-200 pt-3">
+            <p className="mb-2 flex items-center gap-1.5 px-2 text-xs font-medium uppercase text-slate-400">
+              <Users className="h-3.5 w-3.5" />
+              공유받은 노트
+            </p>
+            <ul className="space-y-0.5">
+              {sharedNotes.map((note) => (
+                <li key={note.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectSharedNote(note.id)}
+                    className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${
+                      selectedNoteId === note.id
+                        ? "bg-indigo-100 font-medium text-indigo-800"
+                        : "text-slate-600 hover:bg-white"
+                    }`}
+                  >
+                    <FileText className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{note.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </nav>
       <TrashPanel
         items={trashedNotes}

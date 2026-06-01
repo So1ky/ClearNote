@@ -1,9 +1,10 @@
 import { ApiError } from "@/frontend/api/httpClient";
 
 export const imageApi = {
-  async upload(file: File) {
+  async upload(file: File, noteId?: string) {
     const formData = new FormData();
     formData.append("file", file);
+    if (noteId) formData.append("noteId", noteId);
 
     const res = await fetch("/api/images", {
       method: "POST",

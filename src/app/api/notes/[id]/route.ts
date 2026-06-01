@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { noteService } from "@/backend/container";
+import { getNoteAccess } from "@/backend/lib/noteAccess";
 import { requireAuth } from "@/backend/lib/requireAuth";
 
 type Params = { params: Promise<{ id: string }> };
@@ -13,7 +14,9 @@ export async function GET(_request: Request, { params }: Params) {
   if (!note) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
-  return NextResponse.json(note);
+
+  const access = await getNoteAccess(id, auth.session.userId);
+  return NextResponse.json({ ...note, access });
 }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -30,9 +33,12 @@ export async function PATCH(request: Request, { params }: Params) {
 
   try {
     const note = await noteService.update(id, body, auth.session.userId);
-    return NextResponse.json(note);
-  } catch {
-    return NextResponse.json({ error: "not found" }, { status: 404 });
+    const access = await getNoteAccess(id, auth.session.userId);
+    return NextResponse.json({ ...note, access });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "not found";
+    const status = message === "Forbidden" ? 403 : 404;
+    return NextResponse.json({ error: message }, { status });
   }
 }
 
@@ -45,7 +51,9 @@ export async function DELETE(_request: Request, { params }: Params) {
   try {
     await noteService.moveToTrash(id, auth.session.userId);
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: "not found" }, { status: 404 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "not found";
+    const status = message === "Forbidden" ? 403 : 404;
+    return NextResponse.json({ error: message }, { status });
   }
 }

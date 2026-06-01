@@ -1,20 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { Bot } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Bot, UserPlus } from "lucide-react";
 import { useAuth } from "@/frontend/hooks/useAuth";
 import { useNoteWorkspace } from "@/frontend/hooks/useNoteWorkspace";
 import { Sidebar } from "./Sidebar";
 import { TemplatePicker } from "./TemplatePicker";
 import { NoteEditor } from "./NoteEditor";
+import { CollabNoteEditor } from "./CollabNoteEditor";
 import { TrashNotePreview } from "./TrashNotePreview";
+import { ShareModal } from "./ShareModal";
 import { AiAssistant } from "./AiAssistant";
 
 /** SRP: 레이아웃 조합만 담당 — 비즈니스 로직은 hooks로 위임 */
 export function ClearNoteApp() {
   const [aiOpen, setAiOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const { user, loading: authLoading, logout } = useAuth();
   const ws = useNoteWorkspace();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const noteId = searchParams.get("note");
+    if (noteId) void ws.selectSharedNote(noteId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   if (authLoading || !user || (ws.loading && ws.folders.length === 0)) {
     return (
@@ -27,18 +38,22 @@ export function ClearNoteApp() {
   const { editor } = ws;
   const showEditor = ws.selectedNoteId && editor.activeNote;
   const showTrashPreview = ws.selectedTrashedNote;
+  const canManageShare = editor.activeNote?.access.canManage ?? false;
+  const canEdit = editor.activeNote?.access.canEdit ?? true;
 
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar
         user={user}
         folders={ws.folders}
+        sharedNotes={ws.sharedNotes}
         trashedNotes={ws.trashedNotes}
         selectedFolderId={ws.selectedFolderId}
         selectedNoteId={ws.selectedNoteId}
         selectedTrashedNoteId={ws.selectedTrashedNoteId}
         onSelectFolder={ws.selectFolder}
         onSelectNote={ws.setSelectedNoteId}
+        onSelectSharedNote={(id) => void ws.selectSharedNote(id)}
         onSelectTrashedNote={ws.selectTrashedNote}
         onCreateFolder={() => void ws.handleCreateFolder()}
         onCreateNote={() => void ws.createEmptyNote()}
@@ -49,8 +64,18 @@ export function ClearNoteApp() {
         onLogout={() => void logout()}
       />
       <main className="relative flex flex-1 flex-col overflow-hidden">
-        {editor.saveStatus !== "idle" && showEditor && (
-          <span className="absolute right-4 top-3 z-10 rounded-full bg-slate-800/80 px-3 py-1 text-xs text-white">
+        {canManageShare && showEditor && !showTrashPreview && (
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="absolute right-4 top-3 z-10 flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+          >
+            <UserPlus className="h-3.5 w-3.5" />
+            공유
+          </button>
+        )}
+        {editor.saveStatus !== "idle" && showEditor && !editor.isCollaborative && (
+          <span className="absolute right-28 top-3 z-10 rounded-full bg-slate-800/80 px-3 py-1 text-xs text-white">
             {editor.saveStatus === "saving" ? "저장 중…" : "저장됨"}
           </span>
         )}
@@ -60,6 +85,16 @@ export function ClearNoteApp() {
             note={showTrashPreview}
             onRestore={() => void ws.handleRestoreNote(showTrashPreview.id)}
             onPermanentDelete={() => void ws.handlePermanentDeleteNote(showTrashPreview.id)}
+          />
+        ) : showEditor && editor.isCollaborative ? (
+          <CollabNoteEditor
+            key={editor.activeNote!.id}
+            noteId={editor.activeNote!.id}
+            title={editor.title}
+            userName={user.name}
+            readOnly={!canEdit}
+            onTitleChange={editor.setTitle}
+            onTitleSave={(nextTitle) => void editor.saveTitle(nextTitle)}
           />
         ) : showEditor ? (
           <NoteEditor
@@ -95,6 +130,17 @@ export function ClearNoteApp() {
         </button>
       )}
       <AiAssistant open={aiOpen} onClose={() => setAiOpen(false)} />
+      {editor.activeNote && (
+        <ShareModal
+          noteId={editor.activeNote.id}
+          noteTitle={editor.activeNote.title}
+          open={shareOpen}
+          onClose={() => {
+            setShareOpen(false);
+            if (ws.selectedNoteId) void editor.loadNote(ws.selectedNoteId);
+          }}
+        />
+      )}
     </div>
   );
 }

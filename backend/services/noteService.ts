@@ -15,6 +15,10 @@ export class NoteService {
     return this.notes.findTrashed(userId);
   }
 
+  listShared(userId: string) {
+    return this.notes.findShared(userId);
+  }
+
   create(input: CreateNoteInput, userId: string) {
     return this.notes.create(
       {

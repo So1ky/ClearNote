@@ -1,12 +1,12 @@
 import type { Editor } from "@tiptap/react";
 import { imageApi } from "@/frontend/api/imageApi";
 
-export async function insertImageFromFile(editor: Editor, file: File) {
-  const { url } = await imageApi.upload(file);
+export async function insertImageFromFile(editor: Editor, file: File, noteId?: string) {
+  const { url } = await imageApi.upload(file, noteId);
   editor.chain().focus().setImage({ src: url }).run();
 }
 
-export function handleImagePaste(editor: Editor, event: ClipboardEvent) {
+export function handleImagePaste(editor: Editor, event: ClipboardEvent, noteId?: string) {
   const items = event.clipboardData?.items;
   if (!items) return false;
 
@@ -17,7 +17,7 @@ export function handleImagePaste(editor: Editor, event: ClipboardEvent) {
     if (!file) continue;
 
     event.preventDefault();
-    void insertImageFromFile(editor, file);
+    void insertImageFromFile(editor, file, noteId);
     return true;
   }
 

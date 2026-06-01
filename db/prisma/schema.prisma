@@ -8,14 +8,16 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  password  String
-  folders   Folder[]
-  images    Image[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String       @id @default(cuid())
+  email           String       @unique
+  name            String
+  password        String
+  folders         Folder[]
+  images          Image[]
+  noteMemberships NoteMember[]
+  sentInvites     NoteInvite[] @relation("SentInvites")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 }
 
 model Folder {
@@ -29,21 +31,53 @@ model Folder {
 }
 
 model Note {
-  id        String    @id @default(cuid())
-  title     String    @default("제목 없음")
-  content   String    @default("")
-  tags      String    @default("")
+  id        String       @id @default(cuid())
+  title     String       @default("제목 없음")
+  content   String       @default("")
+  tags      String       @default("")
+  yjsState  Bytes?
   folderId  String
-  folder    Folder    @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folder    Folder       @relation(fields: [folderId], references: [id], onDelete: Cascade)
   deletedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  members   NoteMember[]
+  invites   NoteInvite[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model NoteMember {
+  id        String   @id @default(cuid())
+  noteId    String
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("editor")
+  createdAt DateTime @default(now())
+
+  @@unique([noteId, userId])
+}
+
+model NoteInvite {
+  id         String    @id @default(cuid())
+  noteId     String
+  note       Note      @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  email      String
+  token      String    @unique
+  role       String    @default("editor")
+  invitedBy  String
+  inviter    User      @relation("SentInvites", fields: [invitedBy], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([noteId, email])
 }
 
 model Image {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  noteId    String?
   mimeType  String
   createdAt DateTime @default(now())
 }

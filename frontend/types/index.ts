@@ -14,6 +14,26 @@ export interface NoteSummary {
   updatedAt: string;
 }
 
+export type ShareRole = "editor" | "viewer";
+
+export interface NoteAccessInfo {
+  role: "owner" | "editor" | "viewer";
+  canEdit: boolean;
+  canManage: boolean;
+}
+
+export interface NoteMemberInfo {
+  id: string;
+  role: string;
+  user: { id: string; name: string; email: string };
+}
+
+export interface NoteDetail extends NoteSummary {
+  access: NoteAccessInfo;
+  members?: NoteMemberInfo[];
+  folder?: { userId: string; name: string };
+}
+
 export interface TrashedNoteSummary {
   id: string;
   title: string;

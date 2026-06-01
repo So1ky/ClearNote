@@ -1,5 +1,5 @@
 import { apiRequest } from "./httpClient";
-import type { NoteSummary } from "@/frontend/types";
+import type { NoteDetail } from "@/frontend/types";
 
 export interface CreateNotePayload {
   folderId: string;
@@ -14,16 +14,16 @@ export interface UpdateNotePayload {
 }
 
 export const noteApi = {
-  get: (id: string) => apiRequest<NoteSummary>(`/api/notes/${id}`),
+  get: (id: string) => apiRequest<NoteDetail>(`/api/notes/${id}`),
 
   create: (payload: CreateNotePayload) =>
-    apiRequest<NoteSummary>("/api/notes", {
+    apiRequest<NoteDetail>("/api/notes", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
 
   update: (id: string, payload: UpdateNotePayload) =>
-    apiRequest<NoteSummary>(`/api/notes/${id}`, {
+    apiRequest<NoteDetail>(`/api/notes/${id}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),

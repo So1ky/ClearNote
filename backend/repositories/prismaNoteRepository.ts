@@ -1,13 +1,41 @@
 import { prisma } from "@/db/client";
 import type { INoteRepository } from "@/backend/domain/repositories";
 import type { CreateNoteInput, UpdateNoteInput } from "@/backend/domain/types";
-
-const activeNoteFilter = { deletedAt: null };
+import { accessibleNoteWhere, requireNoteAccess } from "@/backend/lib/noteAccess";
 
 export class PrismaNoteRepository implements INoteRepository {
   findById(id: string, userId: string) {
     return prisma.note.findFirst({
+      where: { id, ...accessibleNoteWhere(userId) },
+      include: {
+        folder: { select: { userId: true, name: true } },
+        members: {
+          include: { user: { select: { id: true, name: true, email: true } } },
+        },
+      },
+    });
+  }
+
+  findOwnedById(id: string, userId: string) {
+    return prisma.note.findFirst({
       where: { id, deletedAt: null, folder: { userId } },
+    });
+  }
+
+  findShared(userId: string) {
+    return prisma.note.findMany({
+      where: {
+        deletedAt: null,
+        members: { some: { userId } },
+        folder: { userId: { not: userId } },
+      },
+      orderBy: { updatedAt: "desc" },
+      include: {
+        folder: { select: { name: true, userId: true } },
+        members: {
+          include: { user: { select: { id: true, name: true, email: true } } },
+        },
+      },
     });
   }
 
@@ -37,9 +65,11 @@ export class PrismaNoteRepository implements INoteRepository {
     });
   }
 
-  update(id: string, input: UpdateNoteInput, userId: string) {
+  async update(id: string, input: UpdateNoteInput, userId: string) {
+    await requireNoteAccess(id, userId, "editor");
+
     return prisma.note.update({
-      where: { id, deletedAt: null, folder: { userId } },
+      where: { id },
       data: {
         ...(input.title !== undefined && { title: input.title }),
         ...(input.content !== undefined && { content: input.content }),
@@ -49,11 +79,29 @@ export class PrismaNoteRepository implements INoteRepository {
     });
   }
 
-  async softDelete(id: string, userId: string) {
-    const note = await prisma.note.findFirst({
-      where: { id, deletedAt: null, folder: { userId } },
+  async saveCollabState(id: string, yjsState: Uint8Array, content: string) {
+    await prisma.note.update({
+      where: { id },
+      data: { yjsState: Buffer.from(yjsState), content },
     });
-    if (!note) throw new Error("Note not found");
+  }
+
+  getCollabDocument(id: string) {
+    return prisma.note.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true, content: true, yjsState: true },
+    }).then((note) =>
+      note
+        ? {
+            ...note,
+            yjsState: note.yjsState ? new Uint8Array(note.yjsState) : null,
+          }
+        : null
+    );
+  }
+
+  async softDelete(id: string, userId: string) {
+    await requireNoteAccess(id, userId, "owner");
 
     await prisma.note.update({
       where: { id },

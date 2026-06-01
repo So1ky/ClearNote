@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/backend/lib/session";
 
-const PUBLIC_PATHS = ["/login", "/signup"];
+const PUBLIC_PATHS = ["/login", "/signup", "/invite"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -23,7 +23,7 @@ export async function middleware(request: NextRequest) {
 
   if (isPublicPath(pathname)) {
     const token = getSessionToken(request);
-    if (token && (await verifySessionToken(token))) {
+    if (token && (await verifySessionToken(token)) && (pathname === "/login" || pathname === "/signup")) {
       return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();
@@ -47,5 +47,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/signup", "/api/:path*"],
+  matcher: ["/", "/login", "/signup", "/invite/:path*", "/api/:path*"],
 };

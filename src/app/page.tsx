@@ -1,5 +1,16 @@
+import { Suspense } from "react";
 import { ClearNoteApp } from "@/frontend/components/ClearNoteApp";
 
 export default function Home() {
-  return <ClearNoteApp />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center text-slate-500">
+          불러오는 중…
+        </div>
+      }
+    >
+      <ClearNoteApp />
+    </Suspense>
+  );
 }

@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { noteApi } from "@/frontend/api/noteApi";
 import { trashApi } from "@/frontend/api/trashApi";
+import { shareApi } from "@/frontend/api/shareApi";
 import { getTemplate } from "@/frontend/lib/templates";
 import type { TemplateId } from "@/frontend/lib/templates";
+import type { NoteSummary } from "@/frontend/types";
 import { useFolders } from "./useFolders";
 import { useNoteEditor } from "./useNoteEditor";
 import { useTrash } from "./useTrash";
@@ -23,6 +25,7 @@ export function useNoteWorkspace() {
 
   const trash = useTrash();
 
+  const [sharedNotes, setSharedNotes] = useState<NoteSummary[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [selectedTrashedNoteId, setSelectedTrashedNoteId] = useState<string | null>(null);
@@ -30,7 +33,18 @@ export function useNoteWorkspace() {
 
   const editor = useNoteEditor(selectedNoteId, () => {
     void refreshFolders();
+    void refreshSharedNotes();
   });
+
+  const refreshSharedNotes = useCallback(async () => {
+    const data = await shareApi.listShared();
+    setSharedNotes(data);
+    return data;
+  }, []);
+
+  useEffect(() => {
+    void refreshSharedNotes();
+  }, [refreshSharedNotes]);
 
   const resolveFolderId = useCallback(async () => {
     if (selectedFolderId) return selectedFolderId;
@@ -42,19 +56,12 @@ export function useNoteWorkspace() {
 
   const selectNote = useCallback(
     async (noteId: string, folderId: string) => {
-      const data = await refreshFolders();
       setSelectedFolderId(folderId);
       setSelectedNoteId(noteId);
       setSelectedTrashedNoteId(null);
-      const folder = data.find((f) => f.id === folderId);
-      const summary = folder?.notes.find((n) => n.id === noteId);
-      if (summary) {
-        editor.applyNote(summary);
-      } else {
-        await editor.loadNote(noteId);
-      }
+      await editor.loadNote(noteId);
     },
-    [refreshFolders, editor]
+    [editor]
   );
 
   const createFromTemplate = useCallback(
@@ -144,6 +151,15 @@ export function useNoteWorkspace() {
     [trash, selectedTrashedNoteId]
   );
 
+  const selectSharedNote = useCallback(
+    async (noteId: string) => {
+      setSelectedTrashedNoteId(null);
+      setSelectedNoteId(noteId);
+      await editor.loadNote(noteId);
+    },
+    [editor]
+  );
+
   const selectFolder = useCallback((id: string) => {
     setSelectedFolderId(id);
     setSelectedNoteId(null);
@@ -166,6 +182,7 @@ export function useNoteWorkspace() {
 
   return {
     folders,
+    sharedNotes,
     trashedNotes: trash.items,
     selectedTrashedNote,
     loading: foldersLoading || busy || trash.loading,
@@ -178,7 +195,9 @@ export function useNoteWorkspace() {
       setSelectedNoteId(id);
     },
     selectFolder,
+    selectSharedNote,
     selectTrashedNote,
+    refreshSharedNotes,
     createFromTemplate,
     createEmptyNote,
     handleCreateFolder,

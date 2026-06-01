@@ -1,6 +1,6 @@
-import type { Folder, Note, User, Image } from "@prisma/client";
+import type { Folder, Note, User, Image, NoteMember, NoteInvite } from "@prisma/client";
 
-export type { Folder, Note, User, Image };
+export type { Folder, Note, User, Image, NoteMember, NoteInvite };
 
 export type FolderWithNotes = Folder & { notes: Note[] };
 
@@ -44,4 +44,13 @@ export interface RegisterInput {
 export interface LoginInput {
   email: string;
   password: string;
+}
+
+export type ShareRole = "editor" | "viewer";
+
+export interface InviteMemberInput {
+  noteId: string;
+  email: string;
+  role: ShareRole;
+  inviterId: string;
 }

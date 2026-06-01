@@ -14,6 +14,7 @@ import {
 interface EditorToolbarProps {
   editor: Editor | null;
   onInsertImage: (file: File) => void;
+  disabled?: boolean;
 }
 
 function ToolButton({
@@ -41,10 +42,12 @@ function ToolButton({
   );
 }
 
-export function EditorToolbar({ editor, onInsertImage }: EditorToolbarProps) {
+export function EditorToolbar({ editor, onInsertImage, disabled }: EditorToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!editor) return null;
+
+  const isDisabled = disabled;
 
   const insertTable = () => {
     editor
@@ -61,7 +64,11 @@ export function EditorToolbar({ editor, onInsertImage }: EditorToolbarProps) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-white px-3 py-2">
+    <div
+      className={`flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-white px-3 py-2 ${
+        isDisabled ? "pointer-events-none opacity-40" : ""
+      }`}
+    >
       <ToolButton
         title="제목 1"
         active={editor.isActive("heading", { level: 1 })}
