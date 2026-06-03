@@ -33,8 +33,8 @@ function ToolButton({
       type="button"
       title={title}
       onClick={onClick}
-      className={`rounded-md p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 ${
-        active ? "bg-indigo-50 text-indigo-700" : ""
+      className={`rounded-md p-2 text-muted-foreground transition hover:bg-surface-hover hover:text-foreground ${
+        active ? "bg-selected text-foreground" : ""
       }`}
     >
       {children}
@@ -65,7 +65,7 @@ export function EditorToolbar({ editor, onInsertImage, disabled }: EditorToolbar
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-white px-3 py-2 ${
+      className={`flex flex-wrap items-center gap-0.5 border-b border-border bg-background px-3 py-2 ${
         isDisabled ? "pointer-events-none opacity-40" : ""
       }`}
     >
@@ -90,7 +90,7 @@ export function EditorToolbar({ editor, onInsertImage, disabled }: EditorToolbar
       >
         <Pilcrow className="h-4 w-4" />
       </ToolButton>
-      <span className="mx-1 h-5 w-px bg-slate-200" />
+      <span className="mx-1 h-5 w-px bg-border" />
       <ToolButton
         title="굵게"
         active={editor.isActive("bold")}
@@ -98,7 +98,7 @@ export function EditorToolbar({ editor, onInsertImage, disabled }: EditorToolbar
       >
         <Bold className="h-4 w-4" />
       </ToolButton>
-      <span className="mx-1 h-5 w-px bg-slate-200" />
+      <span className="mx-1 h-5 w-px bg-border" />
       <ToolButton title="표 삽입 (2×2)" onClick={insertTable}>
         <Table className="h-4 w-4" />
       </ToolButton>

@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen items-center justify-center text-slate-500">
+        <div className="flex h-screen items-center justify-center bg-background text-muted">
           불러오는 중…
         </div>
       }

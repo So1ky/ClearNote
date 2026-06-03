@@ -105,9 +105,9 @@ export function NoteEditor({
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-white">
+    <div className="flex flex-1 flex-col overflow-hidden bg-background">
       <EditorToolbar editor={editor} onInsertImage={handleInsertImage} />
-      <div className="border-b border-slate-100 px-5 py-4">
+      <div className="border-b border-border px-5 py-4">
         <input
           type="text"
           value={title}
@@ -117,9 +117,9 @@ export function NoteEditor({
             titleRef.current = e.target.value;
             notifySave();
           }}
-          className="w-full text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:outline-none"
+          className="w-full bg-transparent text-2xl font-bold text-foreground placeholder:text-muted focus:outline-none"
         />
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-muted">
           자동 저장 · 툴바 또는 붙여넣기(Ctrl+V)로 이미지 삽입
         </p>
       </div>

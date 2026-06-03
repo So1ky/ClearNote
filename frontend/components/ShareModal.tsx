@@ -64,20 +64,27 @@ export function ShareModal({ noteId, noteTitle, open, onClose }: ShareModalProps
     setInvites(data.invites);
   }
 
+  const inputClass =
+    "rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-accent";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">멤버 초대</h2>
-            <p className="text-sm text-slate-500">{noteTitle}</p>
+            <h2 className="text-lg font-semibold text-foreground">멤버 초대</h2>
+            <p className="text-sm text-muted">{noteTitle}</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1 text-muted hover:bg-surface-hover hover:text-foreground"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleInvite} className="space-y-3 border-b border-slate-200 px-5 py-4">
+        <form onSubmit={handleInvite} className="space-y-3 border-b border-border px-5 py-4">
           <div className="flex gap-2">
             <input
               type="email"
@@ -85,12 +92,12 @@ export function ShareModal({ noteId, noteTitle, open, onClose }: ShareModalProps
               onChange={(e) => setEmail(e.target.value)}
               placeholder="이메일 주소"
               required
-              className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              className={`flex-1 ${inputClass}`}
             />
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as ShareRole)}
-              className="rounded-lg border border-slate-200 px-2 py-2 text-sm"
+              className={inputClass}
             >
               <option value="editor">편집자</option>
               <option value="viewer">보기 전용</option>
@@ -98,52 +105,58 @@ export function ShareModal({ noteId, noteTitle, open, onClose }: ShareModalProps
           </div>
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
           >
             <UserPlus className="h-4 w-4" />
             초대하기
           </button>
-          {message && <p className="break-all text-sm text-green-600">{message}</p>}
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {message && <p className="break-all text-sm text-success">{message}</p>}
+          {error && <p className="text-sm text-danger">{error}</p>}
         </form>
 
         <div className="max-h-64 overflow-y-auto px-5 py-4">
           {loading ? (
-            <p className="text-sm text-slate-400">불러오는 중…</p>
+            <p className="text-sm text-muted">불러오는 중…</p>
           ) : (
             <>
-              <p className="mb-2 text-xs font-medium uppercase text-slate-400">멤버</p>
+              <p className="mb-2 text-xs font-medium uppercase text-muted">멤버</p>
               <ul className="space-y-2">
                 {members.map((member) => (
-                  <li key={member.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+                  <li
+                    key={member.id}
+                    className="flex items-center justify-between rounded-lg bg-surface px-3 py-2"
+                  >
                     <div>
-                      <p className="text-sm font-medium text-slate-800">{member.user.name}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm font-medium text-foreground">{member.user.name}</p>
+                      <p className="text-xs text-muted">
                         {member.user.email} · {member.role === "editor" ? "편집자" : "보기 전용"}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void handleRemove(member.user.id)}
-                      className="text-xs text-red-500 hover:text-red-700"
+                      className="text-xs text-danger hover:opacity-80"
                     >
                       제거
                     </button>
                   </li>
                 ))}
                 {members.length === 0 && (
-                  <li className="text-sm text-slate-400">아직 초대된 멤버가 없습니다.</li>
+                  <li className="text-sm text-muted">아직 초대된 멤버가 없습니다.</li>
                 )}
               </ul>
 
               {invites.length > 0 && (
                 <>
-                  <p className="mb-2 mt-4 text-xs font-medium uppercase text-slate-400">대기 중인 초대</p>
+                  <p className="mb-2 mt-4 text-xs font-medium uppercase text-muted">대기 중인 초대</p>
                   <ul className="space-y-2">
                     {invites.map((invite) => (
-                      <li key={invite.id} className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-sm">
-                        <p className="font-medium text-slate-700">{invite.email}</p>
-                        <p className="break-all text-xs text-slate-500">
+                      <li
+                        key={invite.id}
+                        className="rounded-lg border border-dashed border-border px-3 py-2 text-sm"
+                      >
+                        <p className="font-medium text-foreground">{invite.email}</p>
+                        <p className="break-all text-xs text-muted">
                           {window.location.origin}/invite/{invite.token}
                         </p>
                       </li>

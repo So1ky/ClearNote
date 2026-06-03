@@ -34,12 +34,15 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
     }
   }
 
+  const inputClass =
+    "w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-[var(--ring)]";
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-indigo-600">ClearNote</h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">ClearNote</h1>
+          <p className="mt-2 text-sm text-muted">
             {isSignup ? "새 계정을 만들어 노트를 시작하세요" : "로그인하고 노트를 이어서 작성하세요"}
           </p>
         </div>
@@ -47,7 +50,7 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {isSignup && (
             <div>
-              <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-muted-foreground">
                 이름
               </label>
               <input
@@ -57,14 +60,14 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
                 required
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className={inputClass}
                 placeholder="홍길동"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-muted-foreground">
               이메일
             </label>
             <input
@@ -74,13 +77,13 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               required
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className={inputClass}
               placeholder="you@example.com"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-muted-foreground">
               비밀번호
             </label>
             <input
@@ -91,13 +94,13 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
               autoComplete={isSignup ? "new-password" : "current-password"}
               required
               minLength={6}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className={inputClass}
               placeholder="6자 이상"
             />
           </div>
 
           {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600" role="alert">
+            <p className="rounded-lg bg-danger-muted px-3 py-2 text-sm text-danger" role="alert">
               {error}
             </p>
           )}
@@ -105,24 +108,24 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
           >
             {submitting ? "처리 중…" : isSignup ? "회원가입" : "로그인"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-muted">
           {isSignup ? (
             <>
               이미 계정이 있으신가요?{" "}
-              <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-700">
+              <Link href="/login" className="font-medium text-accent hover:text-accent-hover">
                 로그인
               </Link>
             </>
           ) : (
             <>
               계정이 없으신가요?{" "}
-              <Link href="/signup" className="font-medium text-indigo-600 hover:text-indigo-700">
+              <Link href="/signup" className="font-medium text-accent hover:text-accent-hover">
                 회원가입
               </Link>
             </>

@@ -29,22 +29,25 @@ export default function InvitePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted">
         불러오는 중…
       </div>
     );
   }
 
+  const cardClass =
+    "w-full max-w-md rounded-xl border border-border bg-card p-8 text-center";
+
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-xl font-bold text-slate-900">노트 초대</h1>
-          <p className="mt-2 text-sm text-slate-500">초대를 수락하려면 먼저 로그인해 주세요.</p>
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className={cardClass}>
+          <h1 className="text-xl font-bold text-foreground">노트 초대</h1>
+          <p className="mt-2 text-sm text-muted">초대를 수락하려면 먼저 로그인해 주세요.</p>
           <button
             type="button"
             onClick={() => router.push(`/login?from=/invite/${params.token}`)}
-            className="mt-6 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+            className="mt-6 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
           >
             로그인하기
           </button>
@@ -54,18 +57,18 @@ export default function InvitePage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900">노트 초대</h1>
-        <p className="mt-2 text-sm text-slate-500">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className={cardClass}>
+        <h1 className="text-xl font-bold text-foreground">노트 초대</h1>
+        <p className="mt-2 text-sm text-muted">
           {user.email} 계정으로 공유 노트 초대를 수락합니다.
         </p>
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-4 text-sm text-danger">{error}</p>}
         <button
           type="button"
           disabled={submitting}
           onClick={() => void handleAccept()}
-          className="mt-6 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="mt-6 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
         >
           {submitting ? "처리 중…" : "초대 수락"}
         </button>

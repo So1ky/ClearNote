@@ -165,10 +165,10 @@ export function CollabNoteEditor({
       ? "보기 전용 · 실시간 공동 편집 노트"
       : synced
         ? "실시간 공동 편집 · 변경 사항이 자동 동기화됩니다"
-        : "협업 서버에 연결 중… (npm run collab:dev 실행 필요)";
+        : "협업 서버에 연결 중…";
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-white">
+    <div className="flex flex-1 flex-col overflow-hidden bg-background">
       <EditorToolbar
         editor={editor}
         onInsertImage={(file) => {
@@ -176,7 +176,7 @@ export function CollabNoteEditor({
         }}
         disabled={readOnly || !synced}
       />
-      <div className="border-b border-slate-100 px-5 py-4">
+      <div className="border-b border-border px-5 py-4">
         <input
           type="text"
           value={title}
@@ -184,10 +184,10 @@ export function CollabNoteEditor({
           placeholder="제목 없음"
           onChange={(e) => onTitleChange(e.target.value)}
           onBlur={(e) => onTitleSave(e.target.value)}
-          className="w-full text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:outline-none read-only:text-slate-700"
+          className="w-full bg-transparent text-2xl font-bold text-foreground placeholder:text-muted focus:outline-none read-only:text-muted-foreground"
         />
         <p
-          className={`mt-1 text-xs ${connectionError ? "text-red-500" : "text-slate-400"}`}
+          className={`mt-1 text-xs ${connectionError ? "text-danger" : "text-muted"}`}
         >
           {statusText}
         </p>

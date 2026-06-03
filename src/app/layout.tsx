@@ -18,8 +18,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body className={`${geistSans.variable} antialiased`}>{children}</body>
+    <html lang="ko" className="dark">
+      <body className={`${geistSans.variable} bg-background text-foreground antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { noteApi } from "@/frontend/api/noteApi";
 import { trashApi } from "@/frontend/api/trashApi";
 import { shareApi } from "@/frontend/api/shareApi";
+import { DEFAULT_NOTE_CONTENT } from "@/frontend/lib/helpContent";
 import { getTemplate } from "@/frontend/lib/templates";
 import type { TemplateId } from "@/frontend/lib/templates";
 import type { NoteSummary } from "@/frontend/types";
@@ -94,7 +95,7 @@ export function useNoteWorkspace() {
       const note = await noteApi.create({
         folderId: selectedFolderId,
         title: "제목 없음",
-        content: "<p></p>",
+        content: DEFAULT_NOTE_CONTENT,
       });
       await selectNote(note.id, selectedFolderId);
     } finally {

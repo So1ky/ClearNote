@@ -29,7 +29,7 @@ export function ClearNoteApp() {
 
   if (authLoading || !user || (ws.loading && ws.folders.length === 0)) {
     return (
-      <div className="flex h-screen items-center justify-center text-slate-500">
+      <div className="flex h-screen items-center justify-center bg-background text-muted">
         불러오는 중…
       </div>
     );
@@ -42,7 +42,7 @@ export function ClearNoteApp() {
   const canEdit = editor.activeNote?.access.canEdit ?? true;
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
         user={user}
         folders={ws.folders}
@@ -68,14 +68,14 @@ export function ClearNoteApp() {
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="absolute right-4 top-3 z-10 flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+            className="absolute right-4 top-3 z-10 flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-hover"
           >
             <UserPlus className="h-3.5 w-3.5" />
             공유
           </button>
         )}
         {editor.saveStatus !== "idle" && showEditor && !editor.isCollaborative && (
-          <span className="absolute right-28 top-3 z-10 rounded-full bg-slate-800/80 px-3 py-1 text-xs text-white">
+          <span className="absolute right-28 top-3 z-10 rounded-md bg-surface px-3 py-1 text-xs text-muted-foreground">
             {editor.saveStatus === "saving" ? "저장 중…" : "저장됨"}
           </span>
         )}
@@ -122,7 +122,7 @@ export function ClearNoteApp() {
         <button
           type="button"
           onClick={() => setAiOpen(true)}
-          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-indigo-700"
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-medium text-accent-foreground shadow-lg hover:bg-accent-hover"
           aria-label="AI 어시스턴트 열기"
         >
           <Bot className="h-5 w-5" />

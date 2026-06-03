@@ -1,22 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --muted: #64748b;
+  color-scheme: dark;
+
+  /* Notion-like dark palette */
+  --background: #191919;
+  --sidebar: #202020;
+  --foreground: #f0f0f0;
+  --muted: #9b9b9b;
+  --muted-foreground: #b4b4b4;
+  --border: #373737;
+  --surface: #2a2a2a;
+  --surface-hover: #303030;
+  --surface-raised: #252525;
+  --selected: #373737;
+  --card: #252525;
+  --accent: #529cca;
+  --accent-hover: #6aadd6;
+  --accent-foreground: #ffffff;
+  --accent-muted: rgba(82, 156, 202, 0.18);
+  --input: #2f2f2f;
+  --ring: rgba(82, 156, 202, 0.4);
+  --danger: #ff7369;
+  --danger-muted: rgba(255, 115, 105, 0.15);
+  --success: #4dab8f;
+  --warning-bg: rgba(233, 179, 49, 0.12);
+  --warning-fg: #e9b331;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-raised: var(--surface-raised);
+  --color-selected: var(--selected);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-muted: var(--accent-muted);
+  --color-input: var(--input);
+  --color-danger: var(--danger);
+  --color-danger-muted: var(--danger-muted);
+  --color-success: var(--success);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
   --font-sans: var(--font-geist-sans);
 }
 
@@ -32,22 +65,49 @@ body {
   outline: none;
   padding: 1rem 1.25rem;
   line-height: 1.7;
+  color: var(--foreground);
+  caret-color: var(--foreground);
 }
 
 .ProseMirror h1 {
   font-size: 1.75rem;
   font-weight: 700;
   margin: 0.5rem 0 1rem;
+  color: var(--foreground);
 }
 
 .ProseMirror h2 {
   font-size: 1.25rem;
   font-weight: 600;
   margin: 1.25rem 0 0.5rem;
+  color: var(--foreground);
 }
 
 .ProseMirror p {
   margin: 0.5rem 0;
+}
+
+.ProseMirror em {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.ProseMirror li {
+  margin: 0.25rem 0;
+}
+
+.ProseMirror li p {
+  margin: 0;
+}
+
+.ProseMirror strong {
+  color: var(--foreground);
 }
 
 .ProseMirror table {
@@ -64,7 +124,7 @@ body {
 }
 
 .ProseMirror th {
-  background: #f1f5f9;
+  background: var(--surface);
   font-weight: 600;
 }
 
