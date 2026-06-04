@@ -2,13 +2,7 @@
 
 import { useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Heading from "@tiptap/extension-heading";
-import Image from "@tiptap/extension-image";
-import Table from "@tiptap/extension-table";
-import TableRow from "@tiptap/extension-table-row";
-import TableCell from "@tiptap/extension-table-cell";
-import TableHeader from "@tiptap/extension-table-header";
+import { createEditorExtensions } from "@/frontend/lib/editorExtensions";
 import { RotateCcw, Trash2 } from "lucide-react";
 import type { TrashedNoteSummary } from "@/frontend/types";
 
@@ -30,19 +24,7 @@ function formatDeletedAt(value: string) {
 
 export function TrashNotePreview({ note, onRestore, onPermanentDelete }: TrashNotePreviewProps) {
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ heading: false }),
-      Heading.configure({ levels: [1, 2] }),
-      Image.configure({
-        inline: false,
-        allowBase64: false,
-        HTMLAttributes: { class: "note-image" },
-      }),
-      Table.configure({ resizable: false }),
-      TableRow,
-      TableHeader,
-      TableCell,
-    ],
+    extensions: createEditorExtensions(),
     content: note.content,
     editable: false,
     immediatelyRender: false,

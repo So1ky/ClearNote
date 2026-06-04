@@ -2,19 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Heading from "@tiptap/extension-heading";
-import Image from "@tiptap/extension-image";
-import Table from "@tiptap/extension-table";
-import TableRow from "@tiptap/extension-table-row";
-import TableCell from "@tiptap/extension-table-cell";
-import TableHeader from "@tiptap/extension-table-header";
 import Collaboration from "@tiptap/extension-collaboration";
 import CollaborationCursor from "@tiptap/extension-collaboration-cursor";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 import { EditorToolbar } from "./EditorToolbar";
-import { handleImagePaste, insertImageFromFile } from "@/frontend/lib/imageInsert";
+import { createEditorExtensions } from "@/frontend/lib/editorExtensions";
+import { handleEditorPaste } from "@/frontend/lib/editorPaste";
+import { insertImageFromFile } from "@/frontend/lib/imageInsert";
 
 const COLLAB_WS_URL = process.env.NEXT_PUBLIC_COLLAB_WS_URL ?? "ws://localhost:1234";
 
@@ -105,17 +100,7 @@ export function CollabNoteEditor({
   const editor = useEditor(
     {
       extensions: [
-        StarterKit.configure({ heading: false, history: false }),
-        Heading.configure({ levels: [1, 2] }),
-        Image.configure({
-          inline: false,
-          allowBase64: false,
-          HTMLAttributes: { class: "note-image" },
-        }),
-        Table.configure({ resizable: false }),
-        TableRow,
-        TableHeader,
-        TableCell,
+        ...createEditorExtensions({ history: false }),
         Collaboration.configure({ document: ydoc }),
         ...(provider
           ? [
@@ -133,7 +118,7 @@ export function CollabNoteEditor({
         handlePaste: (_view, event) => {
           const ed = editorRef.current;
           if (!ed || readOnly) return false;
-          return handleImagePaste(ed, event, noteId);
+          return handleEditorPaste(ed, event, noteId);
         },
         handleDrop: (_view, event) => {
           const ed = editorRef.current;

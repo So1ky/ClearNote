@@ -2,15 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Heading from "@tiptap/extension-heading";
-import Image from "@tiptap/extension-image";
-import Table from "@tiptap/extension-table";
-import TableRow from "@tiptap/extension-table-row";
-import TableCell from "@tiptap/extension-table-cell";
-import TableHeader from "@tiptap/extension-table-header";
 import { EditorToolbar } from "./EditorToolbar";
-import { handleImagePaste, insertImageFromFile } from "@/frontend/lib/imageInsert";
+import { createEditorExtensions } from "@/frontend/lib/editorExtensions";
+import { handleEditorPaste } from "@/frontend/lib/editorPaste";
+import { insertImageFromFile } from "@/frontend/lib/imageInsert";
 
 interface NoteEditorProps {
   noteId: string;
@@ -43,19 +38,7 @@ export function NoteEditor({
   };
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ heading: false }),
-      Heading.configure({ levels: [1, 2] }),
-      Image.configure({
-        inline: false,
-        allowBase64: false,
-        HTMLAttributes: { class: "note-image" },
-      }),
-      Table.configure({ resizable: false }),
-      TableRow,
-      TableHeader,
-      TableCell,
-    ],
+    extensions: createEditorExtensions(),
     content,
     immediatelyRender: false,
     onUpdate: ({ editor: ed }) => {
@@ -71,7 +54,7 @@ export function NoteEditor({
       handlePaste: (_view, event) => {
         const ed = editorRef.current;
         if (!ed) return false;
-        return handleImagePaste(ed, event);
+        return handleEditorPaste(ed, event);
       },
       handleDrop: (_view, event) => {
         const ed = editorRef.current;
@@ -120,7 +103,7 @@ export function NoteEditor({
           className="w-full bg-transparent text-2xl font-bold text-foreground placeholder:text-muted focus:outline-none"
         />
         <p className="mt-1 text-xs text-muted">
-          자동 저장 · 툴바 또는 붙여넣기(Ctrl+V)로 이미지 삽입
+          자동 저장 · URL 붙여넣기로 링크 카드 · 이미지는 붙여넣기·드래그
         </p>
       </div>
       <div className="flex-1 overflow-y-auto">
