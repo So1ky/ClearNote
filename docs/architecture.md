@@ -1,6 +1,6 @@
 # ClearNote 아키텍처 및 설계
 
-> 요구사항 분석 완료 후 확정한 구조·패턴 문서  
+> 요구사항 분석 완료 후 확정한 구조·패턴 문서 (v1 기능 반영)  
 > 관련: [requirements.md](./requirements.md)
 
 ## 1. 아키텍처 스타일
@@ -15,10 +15,15 @@ flowchart TB
     UI[React Components]
     Hooks[Custom Hooks]
     ClientAPI[frontend/api]
+    Ext[TipTap Extensions]
   end
   subgraph application [응용 계층]
     Routes[Next.js API Routes]
-    Services[FolderService / NoteService / AiService]
+    Services[Auth / Folder / Note / Share / Image / LinkPreview / Ai]
+  end
+  subgraph realtime [실시간 협업]
+    Collab[Hocuspocus Server]
+    Yjs[Yjs CRDT]
   end
   subgraph infrastructure [인프라 계층]
     Repo[Prisma Repositories]
@@ -28,23 +33,30 @@ flowchart TB
   UI --> Hooks --> ClientAPI --> Routes --> Services
   Services --> Repo --> DB
   Services --> LLM
+  Ext --> UI
+  UI --> Collab
+  Collab --> Yjs
+  Collab --> Repo
 ```
 
 | 계층 | 폴더 | 책임 |
 |------|------|------|
-| 표현 | `frontend/` | 화면·사용자 입력·상태 |
-| 응용 | `backend/services/`, `src/app/api/` | 유스케이스·HTTP 어댑터 |
-| 인프라 | `backend/repositories/`, `ai/`, `db/` | DB·외부 LLM 연동 |
+| 표현 | `frontend/` | 화면·사용자 입력·상태·TipTap 확장 |
+| 응용 | `backend/services/`, `src/app/api/` | 유스케이스·HTTP 어댑터·권한 검사 |
+| 실시간 | `collab/` | WebSocket 협업, Yjs 문서 동기화·저장 |
+| 인프라 | `backend/repositories/`, `ai/`, `db/` | DB·외부 LLM·파일 저장 |
 
-### 1.2 배포 관점: 클라이언트–서버 (Next.js 풀스택)
+### 1.2 배포 관점
 
-- **클라이언트**: 브라우저에서 React SPA 형태로 동작
-- **서버**: Next.js API Routes가 JSON REST 형태로 응답
-- **데이터**: SQLite 파일 DB (로컬·데모용)
+| 프로세스 | 역할 | 실행 |
+|----------|------|------|
+| **Next.js** | 웹 UI + REST API | `npm run dev` |
+| **Hocuspocus** | 실시간 협업 WebSocket | `npm run collab:dev` |
+| **Ollama** | 로컬 LLM (선택) | `ollama serve` |
 
-### 1.3 모듈 구조: 역할 기반 패키지 (Package by Feature / Layer)
+### 1.3 모듈 구조
 
-`frontend`, `backend`, `ai`, `db`로 **기술·역할 단위** 분리 → 응집도 ↑, 변경 영향 범위 ↓.
+`frontend`, `backend`, `ai`, `db`, `collab`로 **기술·역할 단위** 분리.
 
 ---
 
@@ -54,32 +66,34 @@ flowchart TB
 
 | 패턴 | 적용 위치 | 목적 |
 |------|-----------|------|
-| **Repository** | `IFolderRepository`, `INoteRepository` + `Prisma*Repository` | 영속성 로직 캡슐화, Service와 DB 분리 |
-| **Service Layer** | `FolderService`, `NoteService`, `AiService` | 도메인·유스케이스 로직 집중 (응집) |
-| **Dependency Injection** | 생성자로 Repository/Provider 주입 | 구현체 교체·테스트 용이 |
-| **Composition Root** | `backend/container.ts` | 의존성을 한곳에서 조립, 결합도 ↓ |
-| **Strategy** | `IChatProvider` ← `OllamaChatProvider` | LLM 백엔드 교체 (Ollama → 다른 API) |
-| **Adapter** | `src/app/api/*` | HTTP 요청/응답 ↔ Service 호출 변환 |
+| **Repository** | `IUserRepository`, `IFolderRepository`, `INoteRepository`, `IShareRepository`, `IImageRepository` | 영속성 캡슐화 |
+| **Service Layer** | `AuthService`, `FolderService`, `NoteService`, `ShareService`, `ImageService`, `LinkPreviewService`, `AiService` | 유스케이스 로직 |
+| **Dependency Injection** | 생성자로 Repository/Provider 주입 | 구현체 교체·테스트 |
+| **Composition Root** | `backend/container.ts` | 의존성 한곳에서 조립 |
+| **Strategy** | `IChatProvider` ← `OllamaChatProvider` | LLM 백엔드 교체 |
+| **Adapter** | `src/app/api/*` | HTTP ↔ Service 변환 |
+| **Access Control** | `backend/lib/noteAccess.ts` | 노트 소유자·멤버 권한 (owner/editor/viewer) |
 
 ### 2.2 프론트엔드
 
 | 패턴 | 적용 위치 | 목적 |
 |------|-----------|------|
-| **Custom Hook** | `useFolders`, `useNoteEditor`, `useAiChat` | UI와 상태·부수효과 분리 (SRP) |
-| **Facade** | `useNoteWorkspace` | 폴더·노트·선택 유스케이스를 하나의 API로 단순화 |
-| **API Client** | `frontend/api/*` | `fetch` 중복 제거, HTTP 단일 진입점 |
-| **Presentational 분리** | `ClearNoteApp` vs `Sidebar`/`NoteEditor` | 조합 컴포넌트는 얇게, 표시는 하위에 위임 |
-| **Template** | `frontend/lib/templates.ts` | 일기·회의록·강의 필기 초기 HTML 제공 |
+| **Custom Hook** | `useAuth`, `useFolders`, `useNoteEditor`, `useTrash`, `useAiChat` | UI와 상태 분리 |
+| **Facade** | `useNoteWorkspace` | 폴더·노트·휴지통·공유 유스케이스 통합 |
+| **API Client** | `frontend/api/*` | HTTP 단일 진입점, 쿠키 인증 |
+| **Presentational 분리** | `ClearNoteApp` vs `Sidebar`/`NoteEditor`/`CollabNoteEditor` | 조합은 얇게, 표시는 하위 위임 |
+| **Template** | `frontend/lib/templates.ts` | 일기·회의록·강의 필기 초기 HTML |
+| **TipTap Extension** | `frontend/extensions/LinkEmbed.tsx` | 링크 임베드 노드·React NodeView |
 
 ### 2.3 공통 원칙
 
 | 원칙 | 적용 |
 |------|------|
 | **SOLID — SRP** | Service·Hook·Component 각각 단일 책임 |
-| **SOLID — OCP** | `IChatProvider` 확장으로 LLM 추가, 기존 Service 수정 최소화 |
-| **SOLID — DIP** | Service → Interface, 구현은 Repository/Provider |
-| **낮은 결합** | UI는 `/api`만 알고, Service는 Prisma/Ollama HTTP를 모름 |
-| **높은 응집** | 폴더 관련 코드는 `folderService` + `useFolders` + `folderApi`에만 |
+| **SOLID — OCP** | `IChatProvider` 확장으로 LLM 추가 |
+| **SOLID — DIP** | Service → Interface, 구현은 Repository |
+| **낮은 결합** | UI는 `/api`만 알고, Service는 HTTP 세부사항을 모름 |
+| **높은 응집** | 기능별 Service + Hook + API 클라이언트 묶음 |
 
 ---
 
@@ -87,11 +101,14 @@ flowchart TB
 
 | 결정 | 대안 | 선택 이유 |
 |------|------|-----------|
-| 폴더→노트 2단계만 | 노션식 무한 중첩 | 학습 곡선·위치 파악 용이 (FR-01) |
-| `/` 대신 고정 툴바 | 슬래시 커맨드 | 초보자에게 명시적 (FR-03) |
-| Ollama 로컬 LLM | OpenAI API | 오픈소스·비용·과제 NFR-03 |
-| Prisma + SQLite | PostgreSQL | 개인 과제·로컬 실행 단순화 |
-| Repository 인터페이스 | Service에서 Prisma 직접 호출 | DIP·단위 테스트·보고서 설계 근거 |
+| 폴더→노트 2단계만 | 노션식 무한 중첩 | 학습 곡선·위치 파악 용이 |
+| `/` 대신 고정 툴바 | 슬래시 커맨드 | 초보자에게 명시적 |
+| Ollama 로컬 LLM | OpenAI API | 오픈소스·비용 |
+| Prisma + SQLite | PostgreSQL | 로컬 실행 단순화 |
+| JWT HTTP-only 쿠키 | localStorage 토큰 | XSS 완화 |
+| Yjs + Hocuspocus | 자체 WebSocket | CRDT·TipTap 협업 생태계 |
+| 링크 미리보기 서버 fetch | 클라이언트 직접 fetch | CORS·봇 차단 우회, oEmbed 폴백 |
+| 소프트 삭제 (`deletedAt`) | 즉시 영구 삭제 | 휴지통·복원 UX |
 
 ---
 
@@ -99,20 +116,27 @@ flowchart TB
 
 ```
 ClearNote/
-├── frontend/              # 표현 계층
-│   ├── api/               # HTTP 클라이언트
-│   ├── hooks/             # 상태·유스케이스 Facade
-│   ├── components/
-│   ├── lib/
+├── frontend/
+│   ├── api/                 # HTTP 클라이언트 (auth, note, trash, share, image, link-preview)
+│   ├── components/          # UI (Sidebar, NoteEditor, CollabNoteEditor, ShareModal, …)
+│   ├── extensions/          # TipTap 확장 (LinkEmbed)
+│   ├── hooks/               # useAuth, useNoteWorkspace, useTrash, …
+│   ├── lib/                 # templates, helpContent, editorExtensions, linkEmbedInsert
 │   └── types/
-├── backend/               # 응용 계층
-│   ├── domain/            # 인터페이스·도메인 타입
-│   ├── repositories/      # Repository 구현
-│   ├── services/          # Service Layer
-│   └── container.ts       # Composition Root
-├── ai/                    # LLM Strategy 구현
-├── db/                    # 영속성 스키마·클라이언트
-└── src/app/api/           # HTTP Adapter (Next.js)
+├── backend/
+│   ├── domain/              # Repository 인터페이스·타입
+│   ├── lib/                 # session, noteAccess, collabExtensions, linkEmbedAttributes
+│   ├── repositories/        # Prisma 구현
+│   ├── services/            # 비즈니스 로직
+│   └── container.ts
+├── collab/
+│   └── server.ts            # Hocuspocus 협업 서버
+├── ai/
+├── db/
+└── src/app/
+    ├── api/                 # REST 엔드포인트
+    ├── login/, signup/      # 인증 페이지
+    └── invite/[token]/      # 초대 수락
 ```
 
 ## 5. 의존 방향
@@ -120,19 +144,64 @@ ClearNote/
 ```
 components → hooks → api → routes → services → repositories → db
                                     ↘ IChatProvider (ai/)
+CollabNoteEditor → HocuspocusProvider → collab/server → prisma
 ```
 
-- **금지 방향**: `repositories` → `services`, `db` → `frontend` (역방향 의존 없음)
+역방향 의존 없음: `repositories` → `services`, `db` → `frontend` 금지.
 
-## 6. 데이터 모델 (개념)
+## 6. 데이터 모델
 
 ```
-Folder 1 ── * Note
-  id          id, title, content, tags, folderId
-  name
+User 1 ── * Folder 1 ── * Note
+  │                      │
+  │                      ├── deletedAt (휴지통)
+  │                      ├── yjsState (협업 문서)
+  │                      ├── * NoteMember (공유 멤버)
+  │                      └── * NoteInvite (대기 초대)
+  └── * Image (업로드 파일)
 ```
 
-## 7. 경로 별칭
+### 주요 엔티티
+
+| 모델 | 설명 |
+|------|------|
+| `User` | 이메일, 이름, bcrypt 비밀번호 |
+| `Folder` | 사용자 소유 폴더 |
+| `Note` | 제목, HTML 본문, 태그, 소프트 삭제, Yjs 상태 |
+| `NoteMember` | 노트별 멤버·역할 (`editor` / `viewer`) |
+| `NoteInvite` | 이메일 초대·토큰·만료 |
+| `Image` | 사용자 업로드 이미지 (노트 연결 선택) |
+
+## 7. API 개요
+
+| 경로 | 설명 |
+|------|------|
+| `/api/auth/*` | 회원가입, 로그인, 로그아웃, 세션, WS 토큰 |
+| `/api/folders`, `/api/notes` | 폴더·노트 CRUD |
+| `/api/trash` | 휴지통 목록·복원·영구 삭제 |
+| `/api/notes/[id]/members` | 멤버 목록·초대·제거 |
+| `/api/notes/shared` | 공유받은 노트 목록 |
+| `/api/invites/[token]/accept` | 초대 수락 |
+| `/api/images` | 이미지 업로드·조회 |
+| `/api/link-preview` | URL 메타데이터 (OG + oEmbed 폴백) |
+| `/api/ai/chat` | Ollama 채팅 |
+
+## 8. 실시간 협업 흐름
+
+1. 사용자가 공유 노트를 열면 `CollabNoteEditor`가 `/api/auth/ws-token`으로 JWT를 받는다.
+2. `HocuspocusProvider`가 `collab/server`에 WebSocket 연결한다.
+3. 서버가 `onAuthenticate`에서 JWT·노트 접근 권한을 검증한다.
+4. `onLoadDocument`에서 DB의 `yjsState` 또는 HTML을 Yjs 문서로 시드한다.
+5. 편집 시 Yjs가 동기화되고, `onStoreDocument`에서 HTML·`yjsState`를 DB에 저장한다.
+
+## 9. 링크 임베드 흐름
+
+1. 사용자가 URL만 붙여넣으면 `linkEmbedInsert`가 TipTap `linkEmbed` 노드를 삽입한다.
+2. `/api/link-preview`가 HTML Open Graph 메타를 파싱한다.
+3. 봇 차단(403 등) 시 **noembed.com** oEmbed API로 폴백한다.
+4. 제목·설명·썸네일이 노드 속성에 저장되고, HTML `data-*` 속성으로 영속화된다.
+
+## 10. 경로 별칭
 
 | 별칭 | 폴더 |
 |------|------|
