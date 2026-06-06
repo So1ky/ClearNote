@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  /* Notion-like dark palette */
+  --background: #191919;
+  --sidebar: #202020;
+  --foreground: #f0f0f0;
+  --muted: #9b9b9b;
+  --muted-foreground: #b4b4b4;
+  --border: #373737;
+  --surface: #2a2a2a;
+  --surface-hover: #303030;
+  --surface-raised: #252525;
+  --selected: #373737;
+  --card: #252525;
+  --accent: #529cca;
+  --accent-hover: #6aadd6;
+  --accent-foreground: #ffffff;
+  --accent-muted: rgba(82, 156, 202, 0.18);
+  --input: #2f2f2f;
+  --ring: rgba(82, 156, 202, 0.4);
+  --danger: #ff7369;
+  --danger-muted: rgba(255, 115, 105, 0.15);
+  --success: #4dab8f;
+  --warning-bg: rgba(233, 179, 49, 0.12);
+  --warning-fg: #e9b331;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-raised: var(--surface-raised);
+  --color-selected: var(--selected);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-muted: var(--accent-muted);
+  --color-input: var(--input);
+  --color-danger: var(--danger);
+  --color-danger-muted: var(--danger-muted);
+  --color-success: var(--success);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* TipTap editor */
+.ProseMirror {
+  min-height: 360px;
+  outline: none;
+  padding: 1rem 1.25rem;
+  line-height: 1.7;
+  color: var(--foreground);
+  caret-color: var(--foreground);
+}
+
+.ProseMirror h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0.5rem 0 1rem;
+  color: var(--foreground);
+}
+
+.ProseMirror h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+  color: var(--foreground);
+}
+
+.ProseMirror p {
+  margin: 0.5rem 0;
+}
+
+.ProseMirror em {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.ProseMirror li {
+  margin: 0.25rem 0;
+}
+
+.ProseMirror li p {
+  margin: 0;
+}
+
+.ProseMirror strong {
+  color: var(--foreground);
+}
+
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  min-width: 80px;
+}
+
+.ProseMirror th {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.ProseMirror:focus {
+  outline: none;
+}
+
+.ProseMirror img.note-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+  display: block;
+}
+
+/* Collaboration cursor (remote users) */
+.collaboration-cursor__caret {
+  border-left: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+  position: relative;
+  word-break: normal;
+}
+
+.collaboration-cursor__label {
+  border-radius: 3px 3px 3px 0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  left: -1px;
+  line-height: normal;
+  padding: 0.1rem 0.35rem;
+  position: absolute;
+  top: -1.35em;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.collaboration-cursor__selection {
+  opacity: 0.35;
+}
+
+/* Link embed (Notion-style bookmark) */
+.link-embed-wrapper {
+  display: block;
+}
+
+.link-embed-card {
+  display: flex;
+  max-width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.link-embed-card:hover {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.link-embed-card--selected,
+.ProseMirror-selectednode .link-embed-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.link-embed-card__body {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.link-embed-card__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.link-embed-card__description {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.link-embed-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.link-embed-card__favicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.link-embed-card__site {
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.link-embed-card__icon {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.link-embed-card__image {
+  width: 180px;
+  min-height: 100%;
+  max-height: 140px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+}
+
+.link-embed-card__skeleton {
+  border-radius: 4px;
+  background: var(--surface);
+  animation: link-embed-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes link-embed-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}

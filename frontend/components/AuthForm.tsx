@@ -1,0 +1,137 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { getAuthErrorMessage } from "@/frontend/hooks/useAuth";
+
+interface AuthFormProps {
+  mode: "login" | "signup";
+  onSubmit: (values: { email: string; password: string; name?: string }) => Promise<void>;
+}
+
+export function AuthForm({ mode, onSubmit }: AuthFormProps) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const isSignup = mode === "signup";
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
+    setSubmitting(true);
+
+    try {
+      await onSubmit({ name, email, password });
+    } catch (err) {
+      setError(
+        getAuthErrorMessage(err, isSignup ? "회원가입에 실패했습니다." : "로그인에 실패했습니다.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const inputClass =
+    "w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-[var(--ring)]";
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8">
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-bold text-foreground">ClearNote</h1>
+          <p className="mt-2 text-sm text-muted">
+            {isSignup ? "새 계정을 만들어 노트를 시작하세요" : "로그인하고 노트를 이어서 작성하세요"}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {isSignup && (
+            <div>
+              <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-muted-foreground">
+                이름
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                required
+                className={inputClass}
+                placeholder="홍길동"
+              />
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-muted-foreground">
+              이메일
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+              className={inputClass}
+              placeholder="you@example.com"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-muted-foreground">
+              비밀번호
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              required
+              minLength={6}
+              className={inputClass}
+              placeholder="6자 이상"
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-lg bg-danger-muted px-3 py-2 text-sm text-danger" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
+          >
+            {submitting ? "처리 중…" : isSignup ? "회원가입" : "로그인"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-muted">
+          {isSignup ? (
+            <>
+              이미 계정이 있으신가요?{" "}
+              <Link href="/login" className="font-medium text-accent hover:text-accent-hover">
+                로그인
+              </Link>
+            </>
+          ) : (
+            <>
+              계정이 없으신가요?{" "}
+              <Link href="/signup" className="font-medium text-accent hover:text-accent-hover">
+                회원가입
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
